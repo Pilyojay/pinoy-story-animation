@@ -38,11 +38,13 @@ The skill uses the first option available:
 | `scripts/engine/stage.js` | Timeline, camera, walking, handoffs, scene changes, captions |
 | `scripts/engine/checks.js` | The checks: clothes, words against pictures, hidden or cut-off faces |
 | `scripts/make.py` | Checks the story, warns when a line names something the picture doesn't show, draws stills and films the MP4 |
+| `scripts/cast.py` | Gives each character a girl or boy voice and lists what each voice reads |
 | `scripts/sync.py` | Matches a voice recording to the captions |
 | `scripts/voice.py` | The free built-in voice |
 | `example.json` | A sample story that uses the main features |
 | `tests/jeepney-ride.json` | A test story for driving, doors, knocking and letters |
 | `tests/coffee-shop.json` | A test story for the coffee shop, the karinderya and staying seated |
+| `tests/voices-and-chairs.json` | A test story for several voices, chairs that stay and steps back |
 | `tests/old-format.json` | A story in the older format, to check it still plays |
 
 ## Needs

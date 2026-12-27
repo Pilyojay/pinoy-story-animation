@@ -3,6 +3,7 @@
 Then film with: make.py story.json --audio voice.wav --out name.mp4"""
 import json, os, re, subprocess, sys, unicodedata, urllib.request
 import numpy as np
+from cast import builtin, voices
 BASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 DIR = os.path.expanduser("~/.cache/kokoro"); SR = 24000
 VOICES = "em_alex im_nicola em_santa pm_alex am_michael am_puck am_fenrir am_adam am_eric am_onyx bm_george ef_dora if_sara pf_dora af_heart af_bella af_sarah af_sky".split()
@@ -74,10 +75,10 @@ def main():
     path = sys.argv[1]; st = json.load(open(path, encoding="utf-8")); k = Kokoro(f"{DIR}/kokoro-v1.0.onnx", f"{DIR}/voices-v1.0.bin")
     known = set(k.get_voices()); extra = {plain(a.lower()): b for a, b in st.get("say_as", {}).items()}
     en = lambda w: k.tokenizer.phonemize(w, "en-us").strip()
-    nar = st.get("voice", "em_alex"); parts = []; show = "--show" in sys.argv
+    nar, mine = voices(st, builtin); parts = []; show = "--show" in sys.argv
     for s in st["scenes"]:
         for l in s["lines"]:
-            c = st["cast"].get(l.get("who"), {}); v = c.get("voice", nar) if l.get("who") else nar
+            c = st["cast"].get(l.get("who"), {}); v = mine.get(l.get("who"), nar)
             if v not in known: sys.exit(f'voice "{v}" is not one of: ' + ", ".join(VOICES))
             digits = re.search(r"\d", l.get("speak", l["say"]))
             if digits: sys.exit(f'Write the number as words, or add "speak": {l["say"]}')

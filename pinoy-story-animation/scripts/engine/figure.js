@@ -326,12 +326,15 @@ function sleeveOf(g,B,Sh,El,Hd,k){const u=g.up,f=g.full,over=g.over,col=f&&u!='b
 /* ---------- the whole person ---------- */
 const zzz=(x,y,t)=>rep(3,i=>{const q=(t*.4+i/3)%1;return `<text x="${(x+q*46).toFixed(1)}" y="${(y-q*120).toFixed(1)}" font-family="Arial,sans-serif" font-weight="700" font-size="${(26+q*30).toFixed(1)}" fill="#fff" stroke="${INK}" stroke-width="7" paint-order="stroke" opacity="${Math.min(1,4*(1-q),6*q).toFixed(2)}">Z</text>`});
 function handAt(c,r,k){const n=k<0?'a':'b',B=bodyOf(c),a=r.lean*Math.PI/180,x=r['h'+n+'x'],y=r['h'+n+'y']-B.hip;return[r.hx+x*Math.cos(a)-y*Math.sin(a),r.hip+x*Math.sin(a)+y*Math.cos(a)]}
+// the chair and the school desk, drawn under or around whoever uses them and left standing when they get up
+const emptyChair=()=>thin(R(-80,-306,160,30,'#a7774a',8)+R(-74,-262,148,24,'#a7774a',8)+R(-78,-292,14,180,'#8a5a34')+R(64,-292,14,180,'#8a5a34')+R(-76,-106,14,106,'#7a5233')+R(62,-106,14,106,'#7a5233')+R(-88,SEAT+2,176,20,'#8a5a34',6));
+const emptyDesk=()=>thin(R(-116,-180,15,180,'#7a5233')+R(101,-180,15,180,'#7a5233')+R(-106,-180,212,70,'#b98a58')+R(-134,-200,268,24,'#d3a56c',6)+ln('M-90 -146H90','#9a7040',4));
 function person(c,s,r,g,t,m){
  const B=bodyOf(c),d=facing(s),D=d||1,back=s.face=='back',skin=SKIN[c.skin]||c.skin||SKIN.tan,old=ageOf(c)=='elder',hc=c.hairColor||(old?'#b9b6b2':'#241813');
  const q=s.pose||'stand',drop=r.hip-B.hip,lie=q=='lie',desk=r.desk>.5,nap=q=='desk_sleep'||q=='slump',mood=nap?'sleepy':s.mood||'neutral',asleep=q=='desk_sleep'||(lie&&mood=='sleepy');
  let o=lie?'':E(0,3,(q=='kneel'?92:78),12,'#000','opacity=".2"');
  if(r.wheel>.5)o+=thin(R(-100,-352,200,352,'#7f2436',30)+R(-52,-400,104,66,'#7f2436',18));
- else if(r.seat>.5&&s.seat!==false)o+=thin(R(-80,-306,160,30,'#a7774a',8)+R(-74,-262,148,24,'#a7774a',8)+R(-78,-292,14,180,'#8a5a34')+R(64,-292,14,180,'#8a5a34')+R(-76,-106,14,106,'#7a5233')+R(62,-106,14,106,'#7a5233')+R(-88,SEAT+2,176,20,'#8a5a34',6));
+ else if(r.seat>.5&&s.seat!==false)o+=emptyChair();
  const legs=legsOf(B,r,g,d,skin),low=r.seat>.5;
  // upper body, in its own space: it sinks with the hips and leans from them
  const arms=[-1,1].map(k=>{const n=k<0?'a':'b',Sh=[k*(B.sw-14),B.sh+19],[El,Hd]=elbow(Sh,[r['h'+n+'x'],r['h'+n+'y']],B.ua,B.fa,k);
@@ -360,7 +363,7 @@ function person(c,s,r,g,t,m){
  if(r.wheel>.5&&!lie){const a=(m.v??1)*7*Math.sin(t*1.7),w=G(`translate(0 ${WHEEL+8}) rotate(${q=='drive'?n1(a):0})`,E(0,0,92,58,'none',`stroke="${INK}" stroke-width="22"`)+E(0,0,92,58,'none','stroke="#5b4636" stroke-width="13"')+ln('M-82 0H82M0 4V52',INK,17)+ln('M-82 0H82M0 4V52','#5b4636',9)+E(0,4,25,18,'#c8d0d8',SK3));
   return o+up(pack+bodyS+(nap?'':hd))+w+up(A+(nap?onHead(rear)+hd:''))}
  if(lie){const k=d<0?-1:1;return G(`translate(${k*280*r.rot} ${-92*r.rot}) rotate(${-90*k*r.rot})`,(low?'':legs)+up(pack+bodyS+A+hd))+(asleep?zzz(-k*150,-230,t):'')}
- if(desk){const top=thin(R(-116,-180,15,180,'#7a5233')+R(101,-180,15,180,'#7a5233')+R(-106,-180,212,70,'#b98a58')+R(-134,-200,268,24,'#d3a56c',6)+ln('M-90 -146H90','#9a7040',4)),
+ if(desk){const top=emptyDesk(),
   item=h&&h.lies?G(`translate(${(nap?-1:1)*D*92} -198) scale(${(h.scale||.9)*real})`,prop(h)):q=='write'?thin(R(-46,-204,92,8,'#fff',2)):'';
   return o+up(pack+bodyS+(nap?'':hd))+legs+top+up(held+A+(nap?onHead(rear)+hd:''))+item+(asleep?zzz(D*60,-420,t):'')}
  return o+(low?up(pack+bodyS)+legs+(g.full||['skirt','longskirt'].includes(g.low)?up(lapCloth(g,B,r,d)):'')+up(hd+(s.attable&&['sit','drink'].includes(q)?A+held:held+A)):legs+up((back?'':pack)+behind+bodyS+hd+held+A+(back?pack:'')))}

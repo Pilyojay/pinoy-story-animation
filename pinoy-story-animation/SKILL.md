@@ -41,7 +41,7 @@ If they give a script, keep their words and only split them into lines.
 6. **Film it:** `python3 <skill folder>/scripts/make.py story.json --audio voice.wav --out <short-title>.mp4`
    Use a 10 minute timeout. Add `--size 1080` only if asked; it is slower.
 7. **Look at a few frames of the finished video**, including one in the middle of a walk and one of a handoff, **then send the MP4** with SendUserFile. In the reply give the title and
-   length, say which voice it is and that there is no music, and suggest turning on the AI-generated label when posting.
+   length, say which voices they are and that there is no music, and suggest turning on the AI-generated label when posting.
 
 Later changes: edit only the lines the user means, redo steps 3 to 7, and keep the same cast.
 
@@ -51,15 +51,21 @@ send the `.html` that make.py writes, which plays the story, and say why there i
 ## ElevenLabs
 
 1. Check the credits left and tell the user if they are too few. A 90 second story uses about 1,300.
-2. Pick a voice made for the story's language (search with `fil` for Tagalog) that fits the narrator. Keep it for the user's next stories.
-3. Finish the story and stills first. Changing words later costs credits, so settle names and facts before this step.
-4. Generate **one take of the whole story** with `eleven_v4`: every `say` in order, word for word, a blank line between scenes, and a few
-   tags such as `[nervous]`, `[laughs]`, `[whispering]`, `[shouting]`. End each line with a full stop, comma, ? or ! so there is a pause to find.
-5. Download the MP3 from the link the tool returns. If this workspace refuses that site, do not look for a way around it:
-   send the silent video as a preview, give the user the download link, ask them to attach the MP3, and wait.
-6. Match it (below).
+2. Finish the story and stills first. Changing words later costs credits, so settle names and facts before this step. If the narrator is someone in the
+   story ("ako"), put their cast id at the top level: `"teller":"mara"`; what they say aloud is then in the narrator's voice.
+3. **Every character has a voice.** `python3 <skill folder>/scripts/cast.py story.json` gives each character with a `who` line a Filipino girl or boy voice that fits
+   their `sex` and age, and the narrator the rest (up to 5 voices, about 1 credit a letter, so it costs about the same as one voice). It prints each voice id and
+   writes its lines to `voice_<name>.txt`. To choose a voice yourself, put its ElevenLabs id in `"voice"` on the cast member, or at the top level for the narrator
+   (search with `fil` for Tagalog), and run it again. `"one_voice":true` gives everything to the narrator. Keep the same voices for the user's next stories.
+4. Generate **one take for each voice** with `eleven_v4` and one variation: every row of that voice's text, in order, word for word, with a blank line between rows. You may add a few
+   tags such as `[nervous]`, `[laughs]`, `[whispering]`, `[shouting]` to the prompt, not to the file. End each row with a full stop, comma, ? or ! so there is a pause to find.
+   If the tool says it is busy, nothing was charged: wait a minute before asking for that take again, and keep the takes you have.
+5. Download each MP3 from the link the tool returns; if that site is blocked, use the `fallback_download_url` beside it. If both are refused, do not look for a way around it:
+   send the silent video as a preview, give the user the download link, ask them to attach each MP3, and wait.
+6. Put them together: `python3 <skill folder>/scripts/sync.py story.json paolo.mp3=voice_paolo.txt bea.mp3=voice_bea.txt`, one pair for every voice. It finds each line at the
+   pauses that are heard, puts the lines in story order, evens out how loud each one is and writes `voice.wav`. Read its list as in "Match a recording".
 
-If the user changes a few lines afterwards, record only the new lines as a short clip and add it as a correction.
+If the user changes a few lines afterwards, record only the new lines, each with its own speaker's voice, as short clips and add them as corrections after the others.
 On the free ElevenLabs plan, tell the user to credit ElevenLabs in the title and not to monetize the video.
 
 ## Match a recording
@@ -76,8 +82,8 @@ Corrections: put the new lines in a text file, one per row, exactly as in `story
 ## Built-in voice
 
 In `story.json`, at the top level: `"voice"` is the narrator (default `em_alex`, a man; `ef_dora` is a woman) and `"speed"` is 1.
-In `cast`, give each speaking character their own `"voice"` and, if useful, `"speed"` (0.95 for elders). The person telling the
-story needs no voice of their own, since they use the narrator's.
+Each speaking character gets a girl or boy voice by themselves; choose another with `"voice"` in `cast` and, if useful, `"speed"` (0.95 for elders). The person telling the
+story is the `"teller"` and uses the narrator's voice. `"one_voice":true` gives everything to the narrator.
 Clearest in Tagalog: em_alex, im_nicola, em_santa, pm_alex (men); ef_dora, if_sara, pf_dora (women).
 The American voices (am_, af_) are less clear.
 
@@ -189,6 +195,10 @@ mano, bow, hug, crossed, facepalm, clap, salute, read, eat, drink, reach, sweep.
   a gesture: `"pose":"eat","seated":true`. When the next scene is at the same place without a `fade`, leave `pose` and `x` out and they are still in the same seat.
 - People eat and drink seated at a table. In `cafe` the table comes by itself, between two people who sit (x 200 and 510) or beside one; elsewhere put `"table":true` on the scene
   (`restaurant`, `kitchen`, `sala`), and `"table":false` removes it. A cup put down (`"hold":null`) stays on the table.
+- **Chairs, desks and tables stay.** A seat is in the picture before anyone sits on it and stays where it was when they get up, also in the next scene at the same place without a `fade`.
+  Someone who stands at their seat keeps the same `x`; someone who walks away leaves it empty.
+- **A small step back:** a new `x` less than 110 away together with `face` moves someone without turning around: `{"x":215,"face":1}` for someone at 290 who faces right. After a bump or a shock both step
+  apart like this on the next line, still looking at each other.
 - `sit` brings its own chair; add `"seat":false` when they sit on something already drawn. `desk` and `write` are at a school or office desk; what they
   `hold` lies on it. Put desks at least 270 apart.
 - Someone asleep is `desk_sleep` or `lie` with mood `sleepy`; `sleepy` alone is only drowsy. `lie` is 560 wide, so use x 360 with nobody beside
