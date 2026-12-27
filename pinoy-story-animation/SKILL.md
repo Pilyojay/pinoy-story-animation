@@ -15,13 +15,21 @@ If they give a script, keep their words and only split them into lines.
 
 ## Steps
 
-1. **Write the story** using the rules below.
+0. **Check the scripts.** If `grep -c desk_sleep <skill folder>/scripts/engine.html` prints 0, the installed scripts are older than
+   these instructions. Run `git clone --depth 1 https://github.com/Pilyojay/pinoy-story-animation` in the working folder and use the
+   `pinoy-story-animation` folder inside it as the skill folder. If that fails, tell the user to install the `.skill` file from that page.
+1. **Write the story** using the rules below. Then list, for every line, what the viewer must see: the **object** (and its real size),
+   the **body position** (standing, sitting, at a desk, asleep, lying) and the **place**. Build the scenes from that list.
 2. **Save it as `story.json`** in the working folder. Read `example.json` in this skill's folder once for the shape.
 3. **Check it:** `python3 <skill folder>/scripts/make.py story.json --sheet`
    It lists every mistake (unknown names, overlapping or cut-off characters) or draws one still
    per line into `sheet_1.jpg`, `sheet_2.jpg` and so on. Fix the list until it says "checks passed".
-4. **Look at every sheet** and compare each still with its line: right person, place, face, pose
-   and object; nothing important covered; the caption readable. Fix and repeat step 3.
+   "LOOK AT THESE" names lines whose words are not in the picture, such as "tulog" with everyone standing. Fix each one
+   unless the line only mentions the thing ("hindi ako nakatulog"). It knows common words only, so step 4 still counts.
+4. **Look at every sheet** and compare each still with its line and your list from step 1: right person, place, face, body
+   position and object; each object the right size beside the person and used the way people use it (a payong covers the head,
+   a sleeper's head is down); nothing important covered; the caption readable. With the sound off, a viewer should be able to
+   tell what is happening. Fix and repeat step 3.
 5. **Add the voice.** Take the first of these that fits:
    - The user attached a recording: go to "Match a recording".
    - ElevenLabs tools are in this session: go to "ElevenLabs".
@@ -125,22 +133,39 @@ the first visit to a place. `fade` true for a jump in time.
 the front row with `"y":20` and x 130, 350, 580, all at `size` 0.86. `scale` on a person shrinks them for one scene. In a line's `set`, a new `x` makes the person walk there. Everything
 set stays until the scene ends. Put down an object with `"hold":null`.
 **mood**: happy, neutral, sad, cry, shock, angry, smug, laugh, worried, love, sleepy.
-**pose**: stand, wave, point, give, hold (both hands), cheer, hips, think, cover, phone, pray.
-**hold** and **props**: bag, sack, box, food, baon, gift, phone, money, letter, book, flowers, cake, cup, laptop,
-diploma, key, heart, table, chair. `hold` may be `{"type":"box","color":"#hex","label":"..."}`.
+**pose**: stand, wave, point, give, hold (both hands), cheer, hips, think, cover, phone, pray, sit, desk, desk_sleep, lie.
+- `sit` brings its own chair; add `"seat":false` on the person when they sit on something already drawn.
+- `desk` is seated at a school or office desk, awake; what they `hold` lies on the desk. `desk_sleep` is head down on the desk with Zzz.
+  Put desks at least 270 apart.
+- `lie` is lying down, 560 wide, so use x 360 and nobody beside them on the floor. With mood `sleepy` they are asleep with Zzz. On the bed in
+  `bedroom`: `"x":250,"y":-245,"scale":0.75`. `face` -1 puts the head on the right.
+- mood `sleepy` with `stand` or `sit` is only drowsy and nodding. Someone asleep is `desk_sleep` or `lie`.
+
+**hold** and **props**: umbrella, umbrella_closed, bag, sack, box, food, baon, gift, phone, money, letter, book, flowers, cake, cup, laptop,
+diploma, key, heart, table, chair. `hold` may be `{"type":"box","color":"#hex","label":"...","scale":1}`. These are already near real size.
+- `umbrella` held is open over the holder's head, on the side they face; keep the holder at x 230 to 490. To share it, give
+  `"scale":1.35`, put the holder at x 230 facing the other person at x 490. Someone who walks in with it starts at x -420 or 1140.
+- `hold` may also be set in `people`, for someone who has the object from the start of the scene. Holding ends with the scene, so
+  set it again in the next one while the story still has the object.
 A prop has `x`, `y` (its bottom edge; 1020 is the floor, stay above 1040 so the caption is clear), `scale`, `color`, `label`, `from` and `to`
 (line numbers, first is 0), `enter` drop or pop, `behind` true.
 
 **lines**: `who` moves that person's mouth, only for lines they speak aloud. `cam` is wide, `medium:id` or
 `close:id`. `d` fixes the seconds; leave it out normally.
 
-**Something not listed:** draw it. A prop or held object takes `"svg"` (shapes around 0,0 as bottom centre, about
-110 wide, flat colours; the outline is added). A scene takes `"bgSvg"` in place of `place` (720 by 1280, floor from
+**Something not listed:** draw it at real size. A prop or held object takes `"svg"` (shapes around 0,0 as bottom centre,
+flat colours; the outline is added). An adult is 560 tall and stands for 165 cm, so **units = real cm x 3.4**: a walis tambo of 100 cm is 340 tall,
+a bicycle 170 cm long is 580 long, a dog 50 cm tall is 170. Heads are drawn big (218 wide), so anything worn on or covering the head must be wider
+than that. Draw things under 20 cm at 70 to 100 so they can be seen. For a held object, 0,0 is the hand, and `"scale":1` keeps your units.
+A held svg is not mirrored: when the holder faces left, wrap it in `<g transform="scale(-1 1)">`. If the story says a thing is
+unusually big or small, exaggerate from its real size. A scene takes `"bgSvg"` in place of `place` (720 by 1280, floor from
 y 850 down, paint past the edges by 100). Draw it whenever the story names an object that matters; never show the wrong one.
 
 ## Directing
 
 - Change something on every line: a mood, a pose, a walk, an object or the camera.
 - Moods follow the words of that line. Listeners react too.
+- Bodies follow the words too: "tulog" is `desk_sleep` or `lie`, "nakaupo" is `sit`, a class in session is students at `desk` and only the teacher standing.
+- Weather, objects and positions carry on until the story changes them: in the rain, whoever has the payong keeps it open over them.
 - Use `close:` for shock and for the payoff, `medium:` for one person thinking, wide for the rest.
 - Bring in the key object with `drop` or `pop` on the line that names it.

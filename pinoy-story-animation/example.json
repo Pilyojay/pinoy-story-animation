@@ -166,7 +166,9 @@
      "say": "Pera, at sulat ni Tatay.",
      "set": {
       "leo": {
-       "mood": "shock"
+       "mood": "shock",
+       "pose": "hold",
+       "hold": "letter"
       },
       "mia": {
        "pose": "stand",

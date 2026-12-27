@@ -53,6 +53,7 @@ def main():
                 i += 1
         write(); r = info()
     dur = r["info"]["dur"]; print("checks passed; %.1f seconds, %d lines" % (dur, len(r["info"]["lines"])))
+    if r["info"]["look"]: print("LOOK AT THESE (fix, unless the line only mentions it):\n- " + "\n- ".join(r["info"]["look"]))
     if a.sheet:
         with sync_playwright() as p, tempfile.TemporaryDirectory() as td:
             br, pg = page_for(p, html, 1); m = r["info"]["mids"]

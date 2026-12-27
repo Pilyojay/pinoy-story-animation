@@ -12,6 +12,8 @@ Type a topic such as "unang sweldo ko". Claude writes the story, animates it, ch
 
 Then start a new chat and type a topic.
 
+**Updating from an older version:** install the `.skill` file again so the drawing scripts are updated too.
+
 ## Voice
 
 The skill uses the first option available:
@@ -26,7 +28,7 @@ The skill uses the first option available:
 |---|---|
 | `SKILL.md` | Instructions for Claude: story rules, characters, places, directing |
 | `scripts/engine.html` | Draws the characters, places and captions |
-| `scripts/make.py` | Checks the story, draws stills and films the MP4 |
+| `scripts/make.py` | Checks the story, warns when a line names something the picture doesn't show, draws stills and films the MP4 |
 | `scripts/sync.py` | Matches a voice recording to the captions |
 | `scripts/voice.py` | The free built-in voice |
 | `example.json` | A short sample story |
