@@ -15,21 +15,24 @@ If they give a script, keep their words and only split them into lines.
 
 ## Steps
 
-0. **Check the scripts.** If `grep -c desk_sleep <skill folder>/scripts/engine.html` prints 0, the installed scripts are older than
-   these instructions. Run `git clone --depth 1 https://github.com/Pilyojay/pinoy-story-animation` in the working folder and use the
+0. **Check the scripts.** If `<skill folder>/scripts/engine/wardrobe.js` does not exist, the installed scripts are older than these
+   instructions. Run `git clone --depth 1 https://github.com/Pilyojay/pinoy-story-animation` in the working folder and use the
    `pinoy-story-animation` folder inside it as the skill folder. If that fails, tell the user to install the `.skill` file from that page.
-1. **Write the story** using the rules below. Then list, for every line, what the viewer must see: the **object** (and its real size),
-   the **body position** (standing, sitting, at a desk, asleep, lying) and the **place**. Build the scenes from that list.
-2. **Save it as `story.json`** in the working folder. Read `example.json` in this skill's folder once for the shape.
-3. **Check it:** `python3 <skill folder>/scripts/make.py story.json --sheet`
-   It lists every mistake (unknown names, overlapping or cut-off characters) or draws one still
-   per line into `sheet_1.jpg`, `sheet_2.jpg` and so on. Fix the list until it says "checks passed".
-   "LOOK AT THESE" names lines whose words are not in the picture, such as "tulog" with everyone standing. Fix each one
-   unless the line only mentions the thing ("hindi ako nakatulog"). It knows common words only, so step 4 still counts.
-4. **Look at every sheet** and compare each still with its line and your list from step 1: right person, place, face, body
-   position and object; each object the right size beside the person and used the way people use it (a payong covers the head,
-   a sleeper's head is down); nothing important covered; the caption readable. With the sound off, a viewer should be able to
-   tell what is happening. Fix and repeat step 3.
+1. **Write the story** using the rules below. Then plan each scene by answering seven questions: Who is there? What are they wearing, and
+   why? What are they doing with their body? Where are they, and when? Which objects, at what real size? What does each one feel?
+   What must a viewer understand with the sound off? Build the scene from the answers.
+2. **Save it as `story.json`** in the working folder. Read `example.json` in this skill's folder once for the shape, and run
+   `python3 <skill folder>/scripts/make.py --list` once for every job, event, outfit, place, pose, mood, hair and thing.
+3. **Check it:** `python3 <skill folder>/scripts/make.py story.json --sheet`. It prints, and you fix, in this order:
+   - FIX THESE: mistakes that stop the film. Repeat until it says "checks passed".
+   - WARDROBE: what each person wears in each scene and why. Read every line of it against the story.
+   - CLOTHES TO FIX: missing age or job, wrong clothes for the place, changes without a reason, two people who look alike.
+   - LOOK AT THESE: words the picture does not show, nobody moving for three lines, repeated shots. Leave one only if the line merely
+     mentions the thing ("hindi ako nakatulog"). It knows common words only.
+   - HIDDEN OR CUT OFF: heads outside the picture, behind something or under the caption.
+4. **Look at every sheet** (one still per line). Passing the checks is not enough. For each still ask: right clothes for this person, place
+   and occasion? Same person as before? Age and body believable? Object the right size and used the way people use it? Pose and face
+   matching the words? Anyone hidden, cut or colliding? Caption readable? Would it make sense without the caption? Fix and repeat step 3.
 5. **Add the voice.** Take the first of these that fits:
    - The user attached a recording: go to "Match a recording".
    - ElevenLabs tools are in this session: go to "ElevenLabs".
@@ -37,7 +40,7 @@ If they give a script, keep their words and only split them into lines.
      and writes `voice.wav`. It has a clear foreign accent, so offer ElevenLabs or the user's own recording instead.
 6. **Film it:** `python3 <skill folder>/scripts/make.py story.json --audio voice.wav --out <short-title>.mp4`
    Use a 10 minute timeout. Add `--size 1080` only if asked; it is slower.
-7. **Look at a few frames of the finished video, then send the MP4** with SendUserFile. In the reply give the title and
+7. **Look at a few frames of the finished video**, including one in the middle of a walk and one of a handoff, **then send the MP4** with SendUserFile. In the reply give the title and
    length, say which voice it is and that there is no music, and suggest turning on the AI-generated label when posting.
 
 Later changes: edit only the lines the user means, redo steps 3 to 7, and keep the same cast.
@@ -93,7 +96,8 @@ The American voices (am_, af_) are less clear.
 - **Lines are short:** 4 to 11 words, one idea each. 60 seconds is about 24 to 30 lines.
 - **New scene every 2 to 4 lines**, so about 8 to 12 scenes a minute. Return to a place only on purpose.
 - **Specific over general:** "sampung kilong bigas", not "maraming pasalubong".
-- **Two to four characters**, or a group the user names. Each one needs a different hair, top colour and outfit, and keeps them.
+- **Two to four characters**, or a group the user names. Each one needs a different hair, skin, build or feature and keeps it all story long;
+  clothes change with the story, so clothes alone must never be what tells two people apart.
 
 Tagalog check, line by line before building:
 - Read it as if saying it to a friend. Rewrite anything that sounds translated from English.
@@ -109,63 +113,109 @@ When the user names their own friends, make it, and remind them once to ask thos
 ## story.json
 
 ```
-{ "title": "...",
-  "cast": { "leo": { "hair":"side", "skin":"tan", "outfit":"polo", "top":"#2f8f6b", "bottom":"#3a3f55" } },
-  "scenes": [ { "place":"house", "time":"rain", "sign":"", "cam":"wide", "fade":false,
-      "people": [ {"id":"leo","x":210,"face":1,"mood":"worried","pose":"stand"} ],
+{ "title":"...", "school":"#23407a",
+  "cast": { "ana":   {"age":"teen","sex":"f","job":"student","hair":"ponytail","skin":"tan","top":"#d8607f"},
+            "tatay": {"age":"adult","sex":"m","job":"farmer","hair":"buzz","skin":"brown","top":"#c8553d","beard":true,"build":"strong"} },
+  "scenes": [ { "place":"kubo", "time":"day", "event":null, "fade":true, "sign":"",
+      "people": [ {"id":"ana","x":210,"wear":"uniform_f","why":"leaving for school"}, {"id":"tatay","x":920,"hold":"baon"} ],
       "props":  [ {"type":"sack","x":360,"y":1020,"label":"BIGAS","from":1,"to":3,"enter":"drop"} ],
-      "lines":  [ {"say":"Anak, baunin mo ito.","who":"tatay","cam":"close:leo",
-                   "set":{"tatay":{"pose":"give","hold":"baon","mood":"happy"}}} ] } ] }
+      "lines":  [ {"say":"Tuwing umaga, may baon ako.","set":{"tatay":{"x":510,"mood":"happy"}}},
+                  {"say":"Anak, baunin mo ito.","who":"tatay","give":{"from":"tatay","to":"ana","what":"baon"}} ] } ] }
 ```
 
-**cast**: `hair` short, side, spiky, curly, flat (flat top), curtain (middle part), bald, cap, long, bob, ponytail, bun, pigtails. `hairColor` (grey for
-elders). `skin` light, fair, tan, brown, dark. `outfit` polo, shirt, dress, skirt, uniform, barong. `top`, `bottom`,
-`shoes`, `capColor` as hex. `glasses`, `beard` (a moustache), `blush`, `apron` true. `size` 1 for adults, 0.72 for children,
-0.92 for small elders. `limbs` "skin" for skin-coloured arms and legs.
+### cast: who they are (this never changes)
 
-**place**: port, terminal, house, sala, bedroom, classroom, school, office, street, city, store (sari-sari),
-market, farm, beach, hospital, restaurant, jeepney, plain (with `color`).
-**time**: day, sunset, night, rain. `sign` is the place label at the top, up to 20 characters, best on
-the first visit to a place. `fade` true for a jump in time.
+- `age` toddler, child, teen, adult, elder: sets height, head, face and body. `sex` m, f. **Always give both.**
+- `job` student, teacher, principal, priest, nun, sakristan, farmer, fisherman, vendor, doctor, nurse, police, guard, soldier, tanod, firefighter,
+  construction, engineer, driver, rider, office, agent (call center), lawyer, boss, cook, waiter, maid, mechanic, seaman, kapitan, judge,
+  athlete. **Give it to everyone who has one**; every pupil is a `student`.
+- `hair` short, side, spiky, flat, curtain, curly, buzz, bald, balding, cap, long, bob, ponytail, bun, pigtails, wavy, bangs, braids. `hairColor`
+  (elders are grey by themselves). `skin` light, fair, tan, brown, dark.
+- To tell people apart: `build` slim, big, strong; `glasses`; `beard` true (moustache), "goatee", "full"; `jaw` round, long, square; `eyes` round, narrow,
+  dot; `nose` button, wide, long; `freckles`, `mole`, `blush`.
+- `top`, `bottom`: their own colours, used in everyday clothes. `outfit`: their everyday clothes if the usual ones do not suit them.
+  `outfits`: their own clothes for one place or event, such as `{"home":"duster","party":{"outfit":"dress","top":"#c0392b"}}`.
+- `size` only for someone unusually tall or short for their age (child 0.72, teen 0.9, adult 1).
 
-**people**: `x` 120 to 600, at least 210 apart for adults; -200 or 920 is off screen. `face` -1 left, 1 right,
-0 front; people talking face each other. For five or more, stand them in two rows: the back row with `"y":-165` and x 190, 375, 560,
-the front row with `"y":20` and x 130, 350, 580, all at `size` 0.86. `scale` on a person shrinks them for one scene. In a line's `set`, a new `x` makes the person walk there. Everything
-set stays until the scene ends. Put down an object with `"hold":null`.
-**mood**: happy, neutral, sad, cry, shock, angry, smug, laugh, worried, love, sleepy.
-**pose**: stand, wave, point, give, hold (both hands), cheer, hips, think, cover, phone, pray, sit, desk, desk_sleep, lie.
-- `sit` brings its own chair; add `"seat":false` on the person when they sit on something already drawn.
-- `desk` is seated at a school or office desk, awake; what they `hold` lies on the desk. `desk_sleep` is head down on the desk with Zzz.
-  Put desks at least 270 apart.
-- `lie` is lying down, 560 wide, so use x 360 and nobody beside them on the floor. With mood `sleepy` they are asleep with Zzz. On the bed in
-  `bedroom`: `"x":250,"y":-245,"scale":0.75`. `face` -1 puts the head on the right.
-- mood `sleepy` with `stand` or `sit` is only drowsy and nodding. Someone asleep is `desk_sleep` or `lie`.
+### Clothes: chosen by the story
 
-**hold** and **props**: umbrella, umbrella_closed, bag, sack, box, food, baon, gift, phone, money, letter, book, flowers, cake, cup, laptop,
-diploma, key, heart, table, chair. `hold` may be `{"type":"box","color":"#hex","label":"...","scale":1}`. These are already near real size.
-- `umbrella` held is open over the holder's head, on the side they face; keep the holder at x 230 to 490. To share it, give
-  `"scale":1.35`, put the holder at x 230 facing the other person at x 490. Someone who walks in with it starts at x -420 or 1140.
-- `hold` may also be set in `people`, for someone who has the object from the start of the scene. Holding ends with the scene, so
-  set it again in the next one while the story still has the object.
+With `age` and `job` given, the engine dresses everyone from the scene, so usually you write nothing:
+
+| Scene | What people wear |
+|---|---|
+| their workplace (`job` + `place`) | uniform or work clothes: pupil in school uniform with black shoes and socks, teacher in blouse and cardigan or polo, farmer with salakot and boots, doctor in a white coat |
+| house, kubo, sala, kitchen | home clothes: T-shirt, shorts and tsinelas; duster for Lola |
+| bedroom at night | sleepwear |
+| church, altar | Sunday best; priest in clerical black or sutana with Roman collar |
+| beach, court, hospital bed | beach clothes, sports clothes, hospital gown |
+| street, jeepney, store and so on | what they already had on, unless `fade` gave them time to change; otherwise everyday clothes |
+
+`event` on a scene changes that for everyone: mass, wedding, funeral, graduation, baptism, birthday, party, christmas, fiesta, ceremony, interview, pe,
+exercise, swimming, sleep, sick, work, home. The priest then wears vestments, the graduating student a toga, guests barong and Filipiniana.
+It also hangs the decorations (`"decor":false` removes them).
+
+- **Override with a reason:** on a person in a scene, `"wear":"uniform_f","why":"leaving for school"`. Use it for a pupil at home before class,
+  a farmer who comes straight from the field, `bride` and `groom`, someone who dressed wrongly on purpose. Without `why` the check complains.
+- `wear` may be an object to adjust an outfit: `{"outfit":"polo","top":"#f2c94c","hat":"party","add":["towel"]}`. `add`: tie, bow, ribbon, idlace, towel,
+  steth, badge, medal, headset, sash, rosary, scarf, corsage, stole, armband, belt, patch. `hat`: salakot, straw, cap, party, hard, gradcap, chef, police, hood, veil, helmet.
+  `over`: jacket, cardigan, suit, vest, apron, labcoat. `print`: stripes, checks, floral, dots, star, number, none.
+- `"backpack":true` on a person. `school` at the top level is the uniform colour, `feast` the colour of the priest's stole.
+- Changing clothes takes time: put `"fade":true` on the scene after it.
+- Special clothing the list lacks: build it with the object form. Never leave someone in clothes that contradict the line.
+
+### scenes
+
+**place**: house, kubo (nipa hut), sala, kitchen, bedroom, classroom, school, church (outside), altar (inside), office, street (barangay), city, store
+(sari-sari), market, farm, beach, hospital, restaurant (karinderya), jeepney (beside one), jeep_in (riding), terminal, port, court, stage, cemetery,
+plain (with `color`). `name` changes the sign on a school or store. **time**: day, sunset, night, rain.
+`sign` is a label at the top, up to 20 characters, best on the first visit to a place.
+**Change of scene**: nothing for a straight cut; `"fade":true` when time passes; `"trans":"wipe"` for "meanwhile"; `"trans":"iris"` for a memory or punchline.
+
+**people**: `x` 120 to 600, at least 210 apart for adults; -200 or 920 is off screen. `face` -1 left, 1 right, 0 front, "back" turned away; left out, they
+look at whoever is nearest. For five or more, stand them in two rows: the back row with `"y":-165` and x 190, 375, 560, the front row with `"y":20`
+and x 130, 350, 580, all at `scale` 0.86. In a line's `set`, a new `x` makes the person walk there (`"run":true` to run).
+Everything set stays until the scene ends. Put down an object with `"hold":null`.
+**mood**: happy, neutral, sad, cry, shock, angry, smug, laugh, worried, love, sleepy, proud, shy, confused, tired, scared, determined.
+**pose**: stand, wave, point, give, hold (both hands), carry (on the shoulder), cheer, hips, think, cover, phone, pray, sit, desk, desk_sleep, write, lie, kneel,
+mano, bow, hug, crossed, facepalm, clap, salute, read, eat, reach, sweep.
+- `sit` brings its own chair; add `"seat":false` when they sit on something already drawn. `desk` and `write` are at a school or office desk; what they
+  `hold` lies on it. Put desks at least 270 apart.
+- Someone asleep is `desk_sleep` or `lie` with mood `sleepy`; `sleepy` alone is only drowsy. `lie` is 560 wide, so use x 360 with nobody beside
+  them; on the bed in `bedroom`: `"x":250,"y":-245,"scale":0.75`; on the bed in `hospital`: `"x":245,"y":-245,"scale":0.72`,
+  with visitors standing at x 570.
+- `hug`: both people, about 180 apart, facing each other. `mano`: the younger one bows, the elder uses `give`, about 200 apart.
+
+**give** on a line hands an object over: `{"from":"tatay","to":"ana","what":"baon"}`. Stand them 240 to 380 apart. Afterwards the receiver holds it.
+
+**hold** and **props**: the list is under `things`, all near real size. `hold` may be `{"type":"box","color":"#hex","label":"...","scale":1}`. `umbrella` covers the
+holder's head on the side they face; keep the holder at x 170 to 490. To share it, give it `"scale":1.35` with the holder at x 230 facing the other at x 490.
+Someone who walks in with it starts at x -420 or 1140. Holding ends with the scene, so set `hold` again in `people` in the next one while they still have it.
 A prop has `x`, `y` (its bottom edge; 1020 is the floor, stay above 1040 so the caption is clear), `scale`, `color`, `label`, `from` and `to`
 (line numbers, first is 0), `enter` drop or pop, `behind` true.
 
-**lines**: `who` moves that person's mouth, only for lines they speak aloud. `cam` is wide, `medium:id` or
-`close:id`. `d` fixes the seconds; leave it out normally.
-
-**Something not listed:** draw it at real size. A prop or held object takes `"svg"` (shapes around 0,0 as bottom centre,
-flat colours; the outline is added). An adult is 560 tall and stands for 165 cm, so **units = real cm x 3.4**: a walis tambo of 100 cm is 340 tall,
-a bicycle 170 cm long is 580 long, a dog 50 cm tall is 170. Heads are drawn big (218 wide), so anything worn on or covering the head must be wider
-than that. Draw things under 20 cm at 70 to 100 so they can be seen. For a held object, 0,0 is the hand, and `"scale":1` keeps your units.
-A held svg is not mirrored: when the holder faces left, wrap it in `<g transform="scale(-1 1)">`. If the story says a thing is
+**Something not listed:** draw it at real size. A prop or held object takes `"svg"` (shapes around 0,0 as bottom centre, flat colours; the outline
+is added). An adult is 560 tall and stands for 165 cm, so **units = real cm x 3.4**: a ladder of 200 cm is 680 tall. Heads are drawn big (about
+190 wide), so anything worn on or covering the head must be wider than that. Draw things under 20 cm at 70 to 100 so they can be seen. For a held
+object, 0,0 is the hand and `"scale":1` keeps your units; when the holder faces left, wrap it in `<g transform="scale(-1 1)">`. If the story says a thing is
 unusually big or small, exaggerate from its real size. A scene takes `"bgSvg"` in place of `place` (720 by 1280, floor from
-y 850 down, paint past the edges by 100). Draw it whenever the story names an object that matters; never show the wrong one.
+y 850 down, paint past the edges by 200). Draw it whenever the story names an object that matters; never show the wrong one.
+
+**lines**: `who` moves that person's mouth, only for lines they speak aloud. `d` fixes the seconds; leave it out normally.
+**cam**: `wide`, `medium:id`, `close:id`, `two:a,b` (both people), `item:type` (an object or the hands holding it). Left out, the engine chooses.
+`move` on a line: push (slowly closer), in, out, left, right.
 
 ## Directing
 
-- Change something on every line: a mood, a pose, a walk, an object or the camera.
-- Moods follow the words of that line. Listeners react too.
-- Bodies follow the words too: "tulog" is `desk_sleep` or `lie`, "nakaupo" is `sit`, a class in session is students at `desk` and only the teacher standing.
-- Weather, objects and positions carry on until the story changes them: in the rain, whoever has the payong keeps it open over them.
-- Use `close:` for shock and for the payoff, `medium:` for one person thinking, wide for the rest.
-- Bring in the key object with `drop` or `pop` on the line that names it.
+- **Body before face.** On every line someone does something: walks in, sits, turns, points, hands something over, picks up, hugs, leaves.
+  A new expression alone is not enough. Bodies follow the words: "tulog" is `desk_sleep` or `lie`, a class in session is pupils at `desk` and only the teacher standing.
+- Moods follow the words of that line, and listeners react too.
+- **Shots:** `wide` when a place is new or someone walks; `two` or `medium` for talk; `close` for the shock and the payoff; `item` when an object matters.
+  Do not use the same shot three times in a row. `"move":"push"` once or twice a story, on the line that hurts or lands.
+- Bring in the key object with `drop`, `pop` or `give` on the line that names it.
+- Weather, objects and positions carry on until the story changes them: in the rain, whoever has the payong keeps it open.
+- Leave space: two people read better than four, and nothing important sits below y 1040, where the caption is.
+
+## Older stories
+
+A story whose cast has only the old fields (`hair`, `top`, `outfit`, `size`) still plays: everyone keeps one outfit (polo, shirt, dress, skirt, uniform, barong) and
+shots stay wide unless set. To bring it up to date, add `age`, `sex` and `job` to each cast member and check it again.

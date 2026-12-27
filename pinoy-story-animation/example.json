@@ -1,230 +1,58 @@
 {
- "title": "Ang Baon ni Tatay",
+ "title": "Ang Medalya ni Tatay",
+ "school": "#23407a",
  "cast": {
-  "leo": {
-   "hair": "side",
-   "skin": "tan",
-   "top": "#2f8f6b",
-   "bottom": "#3a3f55"
-  },
-  "tatay": {
-   "hair": "short",
-   "hairColor": "#8d8a86",
-   "skin": "brown",
-   "top": "#d98a2b",
-   "outfit": "shirt",
-   "bottom": "#4a3a30",
-   "beard": true
-  },
-  "mia": {
-   "hair": "ponytail",
-   "skin": "fair",
-   "outfit": "dress",
-   "top": "#d8607f"
-  }
+  "ana":   {"age": "teen",  "sex": "f", "job": "student", "hair": "ponytail", "skin": "tan",   "top": "#d8607f"},
+  "tatay": {"age": "adult", "sex": "m", "job": "farmer",  "hair": "buzz", "hairColor": "#4a4038", "skin": "brown", "top": "#c8553d", "beard": true, "build": "strong", "voice": "im_nicola"},
+  "maam":  {"age": "adult", "sex": "f", "job": "teacher", "hair": "bob", "skin": "fair", "top": "#7a5fb0", "glasses": true, "voice": "if_sara"},
+  "carlo": {"age": "teen",  "sex": "m", "job": "student", "hair": "curly", "skin": "fair", "top": "#3a7bbf", "voice": "pm_alex"},
+  "father":{"age": "elder", "sex": "m", "job": "priest",  "hair": "side", "skin": "light"}
  },
  "scenes": [
-  {
-   "place": "office",
-   "sign": "JOB INTERVIEW",
-   "people": [
-    {
-     "id": "leo",
-     "x": 360,
-     "mood": "shock"
-    }
-   ],
+  {"place": "classroom", "sign": "GRADE 10",
+   "people": [{"id": "ana", "x": 190, "pose": "desk", "mood": "worried", "face": 1}, {"id": "maam", "x": 530, "face": -1, "hold": "book"}],
    "lines": [
-    {
-     "say": "Late na ako sa unang interview ko!",
-     "cam": "medium:leo"
-    }
-   ]
-  },
-  {
-   "place": "house",
-   "time": "rain",
-   "people": [
-    {
-     "id": "leo",
-     "x": 210,
-     "mood": "worried",
-     "face": 1
-    },
-    {
-     "id": "tatay",
-     "x": 920,
-     "mood": "neutral",
-     "face": -1
-    }
-   ],
+    {"say": "Ikinahiya ko ang tatay ko.", "cam": "close:ana"},
+    {"say": "Ana, ano ang trabaho ng tatay mo?", "who": "maam", "cam": "two:ana,maam", "set": {"maam": {"pose": "point"}}},
+    {"say": "Manager po sa bangko!", "who": "ana", "cam": "medium:ana", "set": {"ana": {"mood": "smug"}, "maam": {"pose": "stand", "mood": "happy"}}}]},
+  {"place": "farm", "trans": "wipe",
+   "people": [{"id": "tatay", "x": -200, "pose": "carry", "hold": {"type": "sack", "label": "PALAY"}, "face": 1}],
    "lines": [
-    {
-     "say": "Kaninang umaga, ang lakas ng ulan."
-    },
-    {
-     "say": "Biglang lumabas si Tatay.",
-     "set": {
-      "tatay": {
-       "x": 490
-      },
-      "leo": {
-       "mood": "neutral"
-      }
-     }
-    },
-    {
-     "say": "Anak, baunin mo ito.",
-     "who": "tatay",
-     "set": {
-      "tatay": {
-       "pose": "give",
-       "hold": "baon",
-       "mood": "happy"
-      }
-     }
-    },
-    {
-     "say": "Tay, nagmamadali po ako!",
-     "who": "leo",
-     "cam": "close:leo",
-     "set": {
-      "leo": {
-       "mood": "angry"
-      }
-     }
-    }
-   ]
-  },
-  {
-   "place": "jeepney",
-   "sign": "SAKAYAN",
-   "people": [
-    {
-     "id": "leo",
-     "x": -200,
-     "mood": "worried"
-    }
-   ],
+    {"say": "Ang totoo, magsasaka siya.", "cam": "wide", "set": {"tatay": {"x": 360}}},
+    {"say": "Buong araw siyang nakabilad sa init.", "cam": "medium:tatay", "set": {"tatay": {"pose": "stand", "hold": null, "mood": "tired"}}}]},
+  {"place": "kubo", "fade": true,
+   "people": [{"id": "ana", "x": 210, "wear": "uniform_f", "why": "leaving for school", "backpack": true}, {"id": "tatay", "x": 920, "hold": "baon", "wear": "farmer", "why": "leaving for the field"}],
    "lines": [
-    {
-     "say": "Tumakbo ako papunta sa jeep.",
-     "set": {
-      "leo": {
-       "x": 360
-      }
-     }
-    },
-    {
-     "say": "Naiwan ko pala ang wallet ko.",
-     "cam": "medium:leo",
-     "set": {
-      "leo": {
-       "pose": "cover",
-       "mood": "shock"
-      }
-     }
-    }
-   ]
-  },
-  {
-   "place": "street",
-   "people": [
-    {
-     "id": "leo",
-     "x": 200,
-     "mood": "sad",
-     "face": 1
-    },
-    {
-     "id": "mia",
-     "x": 510,
-     "mood": "laugh",
-     "face": -1
-    }
-   ],
-   "props": [
-    {
-     "type": "money",
-     "x": 360,
-     "y": 760,
-     "from": 1,
-     "enter": "pop"
-    }
-   ],
+    {"say": "Tuwing umaga, may baon ako sa kanya.", "cam": "wide", "set": {"tatay": {"x": 510, "mood": "happy"}}},
+    {"say": "Anak, may itlog na maalat iyan!", "who": "tatay", "give": {"from": "tatay", "to": "ana", "what": "baon"}},
+    {"say": "Tay, huwag n'yo na po akong ihatid.", "who": "ana", "cam": "medium:ana", "set": {"ana": {"mood": "shy", "face": -1}, "tatay": {"mood": "sad"}}}]},
+  {"place": "school", "time": "rain", "fade": true, "sign": "UWIAN",
+   "people": [{"id": "ana", "x": 408, "mood": "worried", "face": -1}, {"id": "carlo", "x": 600, "face": -1}, {"id": "tatay", "x": -400, "hold": "umbrella", "wear": "farmer", "why": "came straight from the field"}],
    "lines": [
-    {
-     "say": "Kuya, may nahulog sa bulsa mo.",
-     "who": "mia",
-     "set": {
-      "mia": {
-       "pose": "point"
-      }
-     }
-    },
-    {
-     "say": "Pera, at sulat ni Tatay.",
-     "set": {
-      "leo": {
-       "mood": "shock",
-       "pose": "hold",
-       "hold": "letter"
-      },
-      "mia": {
-       "pose": "stand",
-       "mood": "happy"
-      }
-     }
-    }
-   ]
-  },
-  {
-   "place": "sala",
-   "time": "night",
-   "fade": true,
-   "people": [
-    {
-     "id": "leo",
-     "x": 220,
-     "mood": "cry",
-     "face": 1
-    },
-    {
-     "id": "tatay",
-     "x": 500,
-     "mood": "happy",
-     "face": -1
-    }
-   ],
-   "props": [
-    {
-     "type": "heart",
-     "x": 360,
-     "y": 560,
-     "from": 1,
-     "enter": "pop"
-    }
-   ],
+    {"say": "Isang hapon, bumuhos ang ulan."},
+    {"say": "Dumating si Tatay, dala ang payong.", "cam": "wide", "set": {"tatay": {"x": 170, "mood": "happy"}, "ana": {"mood": "shock"}}},
+    {"say": "Uy Ana, sino iyan?", "who": "carlo", "cam": "two:ana,carlo", "set": {"carlo": {"pose": "point", "mood": "confused"}, "ana": {"face": 1}}},
+    {"say": "Ah, tauhan lang namin.", "who": "ana", "cam": "two:tatay,carlo", "set": {"ana": {"mood": "shy"}, "carlo": {"pose": "stand"}}},
+    {"say": "Narinig niya. Ngumiti pa rin siya.", "cam": "medium:tatay", "gap": 0.6, "set": {"tatay": {"mood": "shy"}, "ana": {"mood": "sad"}}}]},
+  {"place": "sala", "time": "night", "fade": true,
+   "people": [{"id": "ana", "x": 200, "face": 1}],
+   "props": [{"type": "table", "x": 500, "y": 1020}, {"type": "box", "x": 500, "y": 826, "label": "ANA"}],
    "lines": [
-    {
-     "say": "Tay, natanggap po ako!",
-     "who": "leo"
-    },
-    {
-     "say": "Alam ko na iyan, anak.",
-     "who": "tatay",
-     "set": {
-      "tatay": {
-       "pose": "cheer",
-       "mood": "laugh"
-      },
-      "leo": {
-       "mood": "happy",
-       "pose": "pray"
-      }
-     }
-    }
-   ]
-  }
+    {"say": "Noong gabi, may nakita akong kahon."},
+    {"say": "Puno ng resibo ng matrikula ko.", "cam": "medium:ana", "set": {"ana": {"pose": "read", "hold": "paper", "mood": "worried"}}},
+    {"say": "Ibinenta pala niya ang kalabaw namin.", "cam": "close:ana", "gap": 0.4, "set": {"ana": {"mood": "cry", "pose": "cover", "hold": null}}}]},
+  {"place": "altar", "event": "mass", "fade": true,
+   "people": [{"id": "father", "x": 375, "y": -120, "scale": 0.8, "pose": "pray"}, {"id": "ana", "x": 125, "face": 1, "mood": "sad", "pose": "pray"}, {"id": "tatay", "x": 585, "face": -1, "pose": "pray"}],
+   "lines": [
+    {"say": "Noong Linggo, nagsimba kami."},
+    {"say": "Patawad po, Tay.", "who": "ana", "cam": "two:ana,tatay", "set": {"ana": {"x": 330, "pose": "hug", "mood": "cry"}, "tatay": {"x": 510, "pose": "hug", "mood": "love"}, "father": {"x": -200}}}]},
+  {"place": "stage", "event": "graduation", "fade": true,
+   "people": [{"id": "ana", "x": 160, "face": 1, "hold": "medal", "mood": "proud"}, {"id": "maam", "x": 600, "y": -130, "scale": 0.86, "face": -1, "pose": "clap", "mood": "happy"}, {"id": "tatay", "x": 920}],
+   "lines": [
+    {"say": "Nagtapos ako na may medalya."},
+    {"say": "Magsasaka po ang tatay ko!", "who": "ana", "cam": "medium:ana", "set": {"ana": {"mood": "proud", "pose": "cheer"}}},
+    {"say": "Umakyat siya sa entablado.", "cam": "wide", "set": {"tatay": {"x": 440, "mood": "shock"}, "ana": {"mood": "happy", "pose": "stand", "hold": "medal"}}},
+    {"say": "Sa kanya ko ibinigay ang medalya.", "give": {"from": "ana", "to": "tatay", "what": "medal"}, "cam": "two:ana,tatay", "set": {"tatay": {"mood": "cry"}}},
+    {"say": "Dahil siya ang totoong nagtapos.", "cam": "close:tatay", "gap": 0.8, "set": {"tatay": {"mood": "happy"}, "ana": {"pose": "clap", "mood": "cry"}}}]}
  ]
 }

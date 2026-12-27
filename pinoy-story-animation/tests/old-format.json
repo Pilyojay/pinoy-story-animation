@@ -1,0 +1,230 @@
+{
+ "title": "Ang Baon ni Tatay",
+ "cast": {
+  "leo": {
+   "hair": "side",
+   "skin": "tan",
+   "top": "#2f8f6b",
+   "bottom": "#3a3f55"
+  },
+  "tatay": {
+   "hair": "short",
+   "hairColor": "#8d8a86",
+   "skin": "brown",
+   "top": "#d98a2b",
+   "outfit": "shirt",
+   "bottom": "#4a3a30",
+   "beard": true
+  },
+  "mia": {
+   "hair": "ponytail",
+   "skin": "fair",
+   "outfit": "dress",
+   "top": "#d8607f"
+  }
+ },
+ "scenes": [
+  {
+   "place": "office",
+   "sign": "JOB INTERVIEW",
+   "people": [
+    {
+     "id": "leo",
+     "x": 360,
+     "mood": "shock"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Late na ako sa unang interview ko!",
+     "cam": "medium:leo"
+    }
+   ]
+  },
+  {
+   "place": "house",
+   "time": "rain",
+   "people": [
+    {
+     "id": "leo",
+     "x": 210,
+     "mood": "worried",
+     "face": 1
+    },
+    {
+     "id": "tatay",
+     "x": 920,
+     "mood": "neutral",
+     "face": -1
+    }
+   ],
+   "lines": [
+    {
+     "say": "Kaninang umaga, ang lakas ng ulan."
+    },
+    {
+     "say": "Biglang lumabas si Tatay.",
+     "set": {
+      "tatay": {
+       "x": 490
+      },
+      "leo": {
+       "mood": "neutral"
+      }
+     }
+    },
+    {
+     "say": "Anak, baunin mo ito.",
+     "who": "tatay",
+     "set": {
+      "tatay": {
+       "pose": "give",
+       "hold": "baon",
+       "mood": "happy"
+      }
+     }
+    },
+    {
+     "say": "Tay, nagmamadali po ako!",
+     "who": "leo",
+     "cam": "close:leo",
+     "set": {
+      "leo": {
+       "mood": "angry"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "place": "jeepney",
+   "sign": "SAKAYAN",
+   "people": [
+    {
+     "id": "leo",
+     "x": -200,
+     "mood": "worried"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Tumakbo ako papunta sa jeep.",
+     "set": {
+      "leo": {
+       "x": 360
+      }
+     }
+    },
+    {
+     "say": "Naiwan ko pala ang wallet ko.",
+     "cam": "medium:leo",
+     "set": {
+      "leo": {
+       "pose": "cover",
+       "mood": "shock"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "place": "street",
+   "people": [
+    {
+     "id": "leo",
+     "x": 200,
+     "mood": "sad",
+     "face": 1
+    },
+    {
+     "id": "mia",
+     "x": 510,
+     "mood": "laugh",
+     "face": -1
+    }
+   ],
+   "props": [
+    {
+     "type": "money",
+     "x": 360,
+     "y": 760,
+     "from": 1,
+     "enter": "pop"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Kuya, may nahulog sa bulsa mo.",
+     "who": "mia",
+     "set": {
+      "mia": {
+       "pose": "point"
+      }
+     }
+    },
+    {
+     "say": "Pera, at sulat ni Tatay.",
+     "set": {
+      "leo": {
+       "mood": "shock",
+       "pose": "hold",
+       "hold": "letter"
+      },
+      "mia": {
+       "pose": "stand",
+       "mood": "happy"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "place": "sala",
+   "time": "night",
+   "fade": true,
+   "people": [
+    {
+     "id": "leo",
+     "x": 220,
+     "mood": "cry",
+     "face": 1
+    },
+    {
+     "id": "tatay",
+     "x": 500,
+     "mood": "happy",
+     "face": -1
+    }
+   ],
+   "props": [
+    {
+     "type": "heart",
+     "x": 360,
+     "y": 560,
+     "from": 1,
+     "enter": "pop"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Tay, natanggap po ako!",
+     "who": "leo"
+    },
+    {
+     "say": "Alam ko na iyan, anak.",
+     "who": "tatay",
+     "set": {
+      "tatay": {
+       "pose": "cheer",
+       "mood": "laugh"
+      },
+      "leo": {
+       "mood": "happy",
+       "pose": "pray"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

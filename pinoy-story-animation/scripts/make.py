@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 """make.py story.json [--sheet] [--out name.mp4] [--audio voice.m4a] [--fps 24] [--size 720|1080]
---sheet : check the story and draw one still per line into sheet_1.jpg, sheet_2.jpg ...
+--sheet : check the story, say who wears what, and draw one still per line into sheet_1.jpg, sheet_2.jpg ...
+--list  : print every job, event, outfit, place, pose, mood, hair and thing the engine knows (needs no story)
 default : film the story to MP4, plus name.srt and name.html beside it."""
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, math
 from multiprocessing import Process
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
+PARTS = ["base", "wardrobe", "things", "figure", "places", "stage", "checks"]  # scripts/engine/*.js, in this order
+
+def engine(story):
+    """one self-contained page: the shell, the engine parts and the story"""
+    read = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()
+    page = re.sub(r"/\*ENGINE:.*?\*/", lambda _: "\n".join(read("engine", n + ".js") for n in PARTS), read("engine.html"), count=1, flags=re.S)
+    return page.replace("/*STORY*/null", json.dumps(story, ensure_ascii=False).replace("<", "\\u003c"), 1)
 
 def page_for(p, html, scale):
     path = shutil.which("google-chrome") or shutil.which("chromium")
@@ -30,14 +38,21 @@ def film(html, scale, fps, a, b, out):
 def stamp(t): return "%02d:%02d:%02d,%03d" % (t//3600, t%3600//60, t%60, t*1000%1000)
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("story"); ap.add_argument("--sheet", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("story", nargs="?"); ap.add_argument("--list", action="store_true"); ap.add_argument("--sheet", action="store_true")
     ap.add_argument("--out", default="story.mp4"); ap.add_argument("--audio"); ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--size", type=int, default=720, choices=[720,1080]); a = ap.parse_args()
+    if a.list:
+        with sync_playwright() as p, tempfile.TemporaryDirectory() as td:
+            f = td + "/list.html"; open(f, "w", encoding="utf-8").write(engine(None)); br, pg = page_for(p, f, 1)
+            for k, v in pg.evaluate("()=>LIST").items():
+                print(f"\n{k}:", ", ".join(v) if isinstance(v, list) else "".join(f"\n  {n:14} {d}" for n, d in v.items()))
+            br.close()
+        return
+    if not a.story: ap.error("give a story.json")
     story = json.load(open(a.story, encoding="utf-8"))
     base = os.path.splitext(os.path.abspath(a.out))[0]; html = base + ".html"
     def write():
-        s = json.dumps(story, ensure_ascii=False).replace("<", "\\u003c")
-        open(html, "w", encoding="utf-8").write(open(os.path.join(HERE,"engine.html"), encoding="utf-8").read().replace("/*STORY*/null", s, 1))
+        open(html, "w", encoding="utf-8").write(engine(story))
     write()
     def info():
         with sync_playwright() as p:
@@ -53,13 +68,17 @@ def main():
                 i += 1
         write(); r = info()
     dur = r["info"]["dur"]; print("checks passed; %.1f seconds, %d lines" % (dur, len(r["info"]["lines"])))
-    if r["info"]["look"]: print("LOOK AT THESE (fix, unless the line only mentions it):\n- " + "\n- ".join(r["info"]["look"]))
+    if a.sheet: print("WARDROBE (does each one fit the person, the place and the story?)\n  " + "\n  ".join(r["info"]["wardrobe"]))
+    for title, k in (("CLOTHES TO FIX", "dress"), ("LOOK AT THESE (fix, unless the line only mentions it)", "look")):
+        if r["info"][k]: print(title + ":\n- " + "\n- ".join(r["info"][k]))
     if a.sheet:
         with sync_playwright() as p, tempfile.TemporaryDirectory() as td:
             br, pg = page_for(p, html, 1); m = r["info"]["mids"]
+            bad = []
             for i,(t,n) in enumerate(m):
-                pg.evaluate("t=>frame(t)", t); pg.screenshot(path=f"{td}/{i:03d}.jpg", type="jpeg", quality=88)
+                bad += pg.evaluate("t=>audit(t)", t); pg.screenshot(path=f"{td}/{i:03d}.jpg", type="jpeg", quality=88)
             br.close()
+            if bad: print("HIDDEN OR CUT OFF:\n- " + "\n- ".join(bad))
             for f in range(1, 99):
                 q = f"{os.path.dirname(base)}/sheet_{f}.jpg"
                 if os.path.exists(q): os.remove(q)

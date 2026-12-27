@@ -14,6 +14,10 @@ Then start a new chat and type a topic.
 
 **Updating from an older version:** install the `.skill` file again so the drawing scripts are updated too.
 
+## Clothes that follow the story
+
+Give each character an age, sex and job, and the skill dresses them for every scene: school uniform in class, home clothes and tsinelas at home, Sunday best at church, toga at graduation. The character keeps the same face, hair and build. `python3 scripts/make.py --list` shows every outfit, job, place and pose.
+
 ## Voice
 
 The skill uses the first option available:
@@ -27,11 +31,17 @@ The skill uses the first option available:
 | File | What it does |
 |---|---|
 | `SKILL.md` | Instructions for Claude: story rules, characters, places, directing |
-| `scripts/engine.html` | Draws the characters, places and captions |
+| `scripts/engine.html` | The page the story plays in |
+| `scripts/engine/wardrobe.js` | Who wears what, and when: outfits, jobs, ages, events |
+| `scripts/engine/figure.js` | Draws people: bodies, faces, hair, poses and clothes |
+| `scripts/engine/places.js`, `things.js` | Backgrounds, decorations and objects |
+| `scripts/engine/stage.js` | Timeline, camera, walking, handoffs, scene changes, captions |
+| `scripts/engine/checks.js` | The checks: clothes, words against pictures, hidden or cut-off faces |
 | `scripts/make.py` | Checks the story, warns when a line names something the picture doesn't show, draws stills and films the MP4 |
 | `scripts/sync.py` | Matches a voice recording to the captions |
 | `scripts/voice.py` | The free built-in voice |
-| `example.json` | A short sample story |
+| `example.json` | A sample story that uses the main features |
+| `tests/old-format.json` | A story in the older format, to check it still plays |
 
 ## Needs
 
