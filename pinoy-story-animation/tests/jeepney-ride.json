@@ -1,0 +1,10 @@
+{"title":"Sukli ni Mang Ben","cast":{
+ "ben":{"age":"elder","sex":"m","job":"driver","hair":"short","skin":"brown","top":"#3f8f6b"},
+ "lia":{"age":"child","sex":"f","job":"student","hair":"pigtails","skin":"tan","top":"#d8607f"}},
+"scenes":[
+ {"place":"jeep_drive","time":"day","jeep":"stop","people":[{"id":"ben","x":220,"pose":"drive","face":1},{"id":"lia","x":500,"y":-190,"scale":0.85,"pose":"sit","seat":false,"face":-1,"backpack":true}],
+  "lines":[{"say":"Pinaandar ni Mang Ben ang jeep.","jeep":"go"},{"say":"Biglang sumakit ang dibdib niya.","cam":"medium:ben","set":{"ben":{"pose":"drive_hurt","mood":"worried"},"lia":{"mood":"shock"}}}]},
+ {"place":"jeep_road","people":[],"driver":"ben","passengers":1,"lines":[{"say":"Dahan-dahang huminto ang jeep.","jeep":"stop"}]},
+ {"place":"doorstep","fade":true,"people":[{"id":"lia","x":215,"pose":"knock","face":1,"wear":"uniform_girl","why":"after class"}],"lines":[{"say":"Kinabukasan, kumatok ako sa pinto niya.","sound":"TOK! TOK!","soundX":450,"soundY":280}]},
+ {"place":"sala","people":[{"id":"lia","x":545,"y":-140,"scale":0.82,"hidden":true,"face":-1,"hold":"bread","wear":"uniform_girl","why":"after class"},{"id":"ben","x":200,"face":1}],"props":[{"type":"door","x":545,"open":0}],
+  "lines":[{"say":"Pumasok ako, dala ang tinapay.","set":{"lia":{"hidden":false},"ben":{"mood":"happy"}}},{"say":"Ngumiti si Mang Ben.","give":{"from":"lia","to":"ben","what":"bread"},"set":{"lia":{"x":480,"y":0,"scale":1}}},{"say":"May sobre siyang binuksan.","cam":"medium:ben","set":{"ben":{"pose":"open","hold":"letter_open"}}},{"say":"Litrato namin sa jeep.","cam":"item:photo","set":{"ben":{"pose":"hold","hold":{"type":"photo","of":"lia"}}}}]}]}

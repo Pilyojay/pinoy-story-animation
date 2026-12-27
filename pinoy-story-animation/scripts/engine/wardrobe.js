@@ -92,7 +92,7 @@ const WEAR={
 // names from older stories keep working
 const OLD={polo:'polo',shirt:'tee',dress:'dress',skirt:'skirt',barong:'formal_m'};
 
-const HOME=['house','kubo','sala','kitchen','bedroom'],SCHOOL=['classroom','school'],CHURCH=['church','altar'],OUT=['port','terminal','house','kubo','school','street','city','store','market','farm','beach','church','jeepney','court','cemetery'];
+const HOME=['house','kubo','sala','kitchen','bedroom'],SCHOOL=['classroom','school'],CHURCH=['church','altar'],OUT=['jeep_road','doorstep','port','terminal','house','kubo','school','street','city','store','market','farm','beach','church','jeepney','court','cemetery'];
 // job: [what a man wears, what a woman wears, the places where they are at work]. '*' = wears it everywhere but home
 const JOB={
  student:['uniform','uniform',SCHOOL],teacher:['teacher_m','teacher_f',SCHOOL],principal:['formal_m','teacher_f',SCHOOL],
@@ -100,7 +100,7 @@ const JOB={
  farmer:['farmer','farmer',['farm','kubo']],fisherman:['fisherman','fisherman',['beach','port']],
  vendor:['vendor_m','vendor_f',['market','store','street','terminal','beach']],doctor:['doctor','doctor',['hospital']],nurse:['nurse','nurse',['hospital']],
  police:['police','police',['*']],guard:['guard','guard',['*']],soldier:['soldier','soldier',['*']],tanod:['tanod','tanod',['street','store','court','house','kubo']],firefighter:['firefighter','firefighter',['*']],
- construction:['construction','construction',['*']],engineer:['engineer','engineer',['*']],driver:['driver','driver',['jeepney','jeep_in','terminal','street','city','port']],rider:['rider','rider',['*']],
+ construction:['construction','construction',['*']],engineer:['engineer','engineer',['*']],driver:['driver','driver',['jeepney','jeep_in','jeep_drive','jeep_road','terminal','street','city','port']],rider:['rider','rider',['*']],
  office:['office_m','office_f',['office','city']],agent:['agent','agent',['office','city']],lawyer:['suit','office_f',['office','city','stage']],boss:['suit','office_f',['*']],
  cook:['cook','cook',['restaurant','kitchen']],waiter:['waiter','waiter',['restaurant']],maid:['maid','maid',HOME],mechanic:['mechanic','mechanic',['street','terminal','plain']],
  seaman:['seaman','seaman',['port']],kapitan:['kapitan','office_f',['*']],judge:['judge','judge',['office','stage']],athlete:['athlete','athlete',['court']]

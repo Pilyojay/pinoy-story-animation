@@ -15,11 +15,11 @@ If they give a script, keep their words and only split them into lines.
 
 ## Steps
 
-0. **Check the scripts.** If `<skill folder>/scripts/engine/wardrobe.js` does not exist, the installed scripts are older than these
-   instructions. Run `git clone --depth 1 https://github.com/Pilyojay/pinoy-story-animation` in the working folder and use the
-   `pinoy-story-animation` folder inside it as the skill folder. If that fails, tell the user to install the `.skill` file from that page.
+0. **Get the newest copy first.** Run `git clone --depth 1 https://github.com/Pilyojay/pinoy-story-animation` in the working folder. If it works, use the
+   `pinoy-story-animation` folder inside it as the skill folder and follow the SKILL.md there; it is the user's own copy and newer than the installed one.
+   If it fails, use the installed scripts.
 1. **Write the story** using the rules below. Then plan each scene by answering seven questions: Who is there? What are they wearing, and
-   why? What are they doing with their body? Where are they, and when? Which objects, at what real size? What does each one feel?
+   why? What are they doing with their body? Where are they, inside or outside, and when? Which objects, at what real size? What does each one feel?
    What must a viewer understand with the sound off? Build the scene from the answers.
 2. **Save it as `story.json`** in the working folder. Read `example.json` in this skill's folder once for the shape, and run
    `python3 <skill folder>/scripts/make.py --list` once for every job, event, outfit, place, pose, mood, hair and thing.
@@ -27,7 +27,7 @@ If they give a script, keep their words and only split them into lines.
    - FIX THESE: mistakes that stop the film. Repeat until it says "checks passed".
    - WARDROBE: what each person wears in each scene and why. Read every line of it against the story.
    - CLOTHES TO FIX: missing age or job, wrong clothes for the place, changes without a reason, two people who look alike.
-   - LOOK AT THESE: words the picture does not show, nobody moving for three lines, repeated shots. Leave one only if the line merely
+   - LOOK AT THESE: WRONG PLACE (the line says inside, or driving, and the picture does not) must always be fixed. The rest: words the picture does not show, nobody moving for three lines, repeated shots. Leave one only if the line merely
      mentions the thing ("hindi ako nakatulog"). It knows common words only.
    - HIDDEN OR CUT OFF: heads outside the picture, behind something or under the caption.
 4. **Look at every sheet** (one still per line). Passing the checks is not enough. For each still ask: right clothes for this person, place
@@ -165,8 +165,12 @@ It also hangs the decorations (`"decor":false` removes them).
 
 ### scenes
 
+**Inside or outside?** `house`, `kubo`, `school`, `church`, `store` and `jeepney` show the OUTSIDE of the building or vehicle. People who are home belong in `sala`,
+`kitchen` or `bedroom`; a driver at work belongs in `jeep_drive`. Decide this for every scene before anything else.
+
 **place**: house, kubo (nipa hut), sala, kitchen, bedroom, classroom, school, church (outside), altar (inside), office, street (barangay), city, store
-(sari-sari), market, farm, beach, hospital, restaurant (karinderya), jeepney (beside one), jeep_in (riding), terminal, port, court, stage, cemetery,
+(sari-sari), market, farm, beach, hospital, restaurant (karinderya), jeepney (standing beside one), jeep_in (riding), jeep_drive (the driver's seat),
+jeep_road (the jeepney driving past, seen from the side), doorstep (outside a front door), terminal, port, court, stage, cemetery,
 plain (with `color`). `name` changes the sign on a school or store. **time**: day, sunset, night, rain.
 `sign` is a label at the top, up to 20 characters, best on the first visit to a place.
 **Change of scene**: nothing for a straight cut; `"fade":true` when time passes; `"trans":"wipe"` for "meanwhile"; `"trans":"iris"` for a memory or punchline.
@@ -177,6 +181,7 @@ and x 130, 350, 580, all at `scale` 0.86. In a line's `set`, a new `x` makes the
 Everything set stays until the scene ends. Put down an object with `"hold":null`.
 **mood**: happy, neutral, sad, cry, shock, angry, smug, laugh, worried, love, sleepy, proud, shy, confused, tired, scared, determined.
 **pose**: stand, wave, point, give, hold (both hands), carry (on the shoulder), cheer, hips, think, cover, phone, pray, sit, desk, desk_sleep, write, lie, kneel,
+drive, drive_hurt (one hand on the chest), slump (head on the wheel), chest (hand on the chest), knock, open (an envelope), pat (a child's head),
 mano, bow, hug, crossed, facepalm, clap, salute, read, eat, reach, sweep.
 - `sit` brings its own chair; add `"seat":false` when they sit on something already drawn. `desk` and `write` are at a school or office desk; what they
   `hold` lies on it. Put desks at least 270 apart.
@@ -185,9 +190,19 @@ mano, bow, hug, crossed, facepalm, clap, salute, read, eat, reach, sweep.
   with visitors standing at x 570.
 - `hug`: both people, about 180 apart, facing each other. `mano`: the younger one bows, the elder uses `give`, about 200 apart.
 
+**In a jeepney:** in `jeep_drive` the driver stands at x 220 with pose `drive`, `drive_hurt` or `slump`; passengers sit at x 470 and 600 with `"y":-190,"scale":0.62,"pose":"sit","seat":false`.
+`jeep_road` needs no people: set `"driver":"tatay"` and `"passengers"` 0 to 8 on the scene. `"jeep"` on a scene or a line is `go`, `slow` or `stop`, and it speeds up or slows down smoothly.
+
+**Doors:** the prop `{"type":"door","x":545,"open":1}` stands in the wall of a room and opens on that line (`true`: already open). Someone who comes in starts at the door with
+`"x":545,"y":-140,"scale":0.82,"hidden":true`; set `"hidden":false` on the line the door opens, then `"x":500,"y":0,"scale":1` to walk in. For a knock, use `doorstep` with `knock`, x 215, and `"sound":"TOK! TOK!"` on the line
+(`soundX`, `soundY` place the words).
+
+**What someone thinks or carries on them:** `"thought":"shoes"` or `"thought":"@miko"` (someone from the cast) shows it in a bubble; keep the shot wide. `"pocket":"letter"` puts a thing in the chest pocket.
+`"wet":true` is for someone soaked by rain, `"shake":true` for trembling hands. `null` or `false` ends each of them.
+
 **give** on a line hands an object over: `{"from":"tatay","to":"ana","what":"baon"}`. Stand them 240 to 380 apart. Afterwards the receiver holds it.
 
-**hold** and **props**: the list is under `things`, all near real size. `hold` may be `{"type":"box","color":"#hex","label":"...","scale":1}`. `umbrella` covers the
+**hold** and **props**: the list is under `things`, all near real size. `"on"` puts a second thing on top: `{"type":"shoebox","on":"letter"}`. A `photo` takes `"of":"tatay"`. `hold` may be `{"type":"box","color":"#hex","label":"...","scale":1}`. `umbrella` covers the
 holder's head on the side they face; keep the holder at x 170 to 490. To share it, give it `"scale":1.35` with the holder at x 230 facing the other at x 490.
 Someone who walks in with it starts at x -420 or 1140. Holding ends with the scene, so set `hold` again in `people` in the next one while they still have it.
 A prop has `x`, `y` (its bottom edge; 1020 is the floor, stay above 1040 so the caption is clear), `scale`, `color`, `label`, `from` and `to`
@@ -201,14 +216,16 @@ unusually big or small, exaggerate from its real size. A scene takes `"bgSvg"` i
 y 850 down, paint past the edges by 200). Draw it whenever the story names an object that matters; never show the wrong one.
 
 **lines**: `who` moves that person's mouth, only for lines they speak aloud. `d` fixes the seconds; leave it out normally.
-**cam**: `wide`, `medium:id`, `close:id`, `two:a,b` (both people), `item:type` (an object or the hands holding it). Left out, the engine chooses.
+**cam**: `wide`, `medium:id`, `close:id`, `two:a,b` (both people), `item:type` (an object or the hands holding it), `feet:id` (shoes, tsinelas), `hands:id`. Left out, the engine chooses.
 `move` on a line: push (slowly closer), in, out, left, right.
 
 ## Directing
 
 - **Body before face.** On every line someone does something: walks in, sits, turns, points, hands something over, picks up, hugs, leaves.
   A new expression alone is not enough. Bodies follow the words: "tulog" is `desk_sleep` or `lie`, a class in session is pupils at `desk` and only the teacher standing.
-- Moods follow the words of that line, and listeners react too.
+- Moods follow the words of that line, and listeners react too. If the line says "ngumiti", that face smiles.
+- One line can hold two pictures: split it at the comma into two lines ("Ngumiti si Tatay," on his face, "tumingin sa tsinelas ko." on the feet).
+- Things do not appear from nowhere: a box handed over later is already in the picture, and a thing put down stays where it was put.
 - **Shots:** `wide` when a place is new or someone walks; `two` or `medium` for talk; `close` for the shock and the payoff; `item` when an object matters.
   Do not use the same shot three times in a row. `"move":"push"` once or twice a story, on the line that hurts or lands.
 - Bring in the key object with `drop`, `pop` or `give` on the line that names it.

@@ -57,12 +57,24 @@ tv:c=>R(-120,-160,240,140,c||'#22262e',8)+R(-108,-148,216,116,'#8fd0ea',3)+R(-36
 fan:c=>R(-50,-14,100,14,'#dfe5ea',6)+R(-7,-160,14,150,'#dfe5ea')+C(0,-210,64,c||'#fff')+[0,120,240].map(a=>`<g transform="rotate(${a} 0 -210)">${E(0,-238,16,28,'#8fc4dd')}</g>`).join('')+C(0,-210,11,'#3b4451'),
 parol:c=>P('M0 -230L32 -142L124 -142L50 -88L78 0L0 -54L-78 0L-50 -88L-124 -142L-32 -142z',c||'#e0402f')+C(0,-112,34,'#f2c94c')+ln('M0 -230V-262','#8a5a34',4)+[-1,1].map(k=>P(`M${k*78} 0l${k*4} 46M${k*78} 0l${k*18} 40M${k*78} 0l${-k*8} 42`,'none','style="stroke:#f2c94c;stroke-width:6"')).join(''),
 balloons:c=>ln('M0 0Q-10 -90 -40 -170M0 0V-200M0 0Q12 -90 46 -176',INK,3)+E(-42,-212,34,42,c||'#e5557c')+E(4,-252,34,42,'#f2c94c')+E(48,-216,34,42,'#4aa3d8'),
+bread:c=>P('M-62 0Q-76 -52 -40 -62Q-20 -74 0 -64Q20 -74 40 -62Q76 -52 62 0z',c||'#d99a4e')+ln('M-30 -52L-22 -30M0 -54V-30M30 -52L22 -30','#a86a2c',5),
+milk:c=>P('M-30 -84H30V0H-30z','#fff')+P('M-30 -84L-16 -112H16L30 -84z',c||'#4aa3d8')+R(-16,-124,32,13,'#fff',2)+R(-30,-50,60,30,c||'#4aa3d8')+T(0,-29,15,'GATAS','#fff','stroke="none"'),
+groceries:c=>G('translate(-22 -84) scale(.62)',PROP.bread())+G('translate(26 -62) scale(.9)',PROP.milk())+P('M-56 -96L-42 -86L-28 -96L-14 -86L0 -96L14 -86L28 -96L42 -86L56 -96V0H-56z',c||'#c99a62'),
+shoes:c=>[-34,34].map(x=>G(`translate(${x} 0)`,P('M-26 -46Q-6 -52 6 -44Q14 -26 30 -20Q36 -14 34 -4H-28z',c||'#2a2224')+R(-29,-7,64,9,'#8a5a34',3)+ln('M-2 -38l10 6M4 -30l10 6','#fff',3.5))).join(''),
+tsinelas:c=>[-32,32].map(x=>G(`translate(${x} 0)`,E(0,-9,30,10,c||'#3a7bbf')+ln('M-14 -12Q0 -36 18 -12M2 -28V-12',INK,5))).join(''),
+shoebox:c=>R(-74,-58,148,58,c||'#c79257',3)+R(-80,-74,160,22,shade(c||'#c79257',-.12),3),
+letter_open:(c,p)=>P('M-55 -76L0 -118L55 -76z',shade(c||'#ffffff',-.1))+G(`translate(0 ${n1(-58*((p||{}).u??1))})`,R(-44,-84,88,80,'#fffdf3',2)+ln('M-30 -68H30M-30 -54H30M-30 -40H12','#8a94a0',4))+P('M-55 -76L0 -34L55 -76V0H-55z',c||'#ffffff'),
+photo:(c,p)=>R(-66,-158,132,158,c||'#8a5a34',5)+R(-52,-144,104,130,'#e9dcc0',2)+(p&&p.of?bust(p.of,-13,50,66,'happy'):C(0,-92,24,'#a86b3d')+P('M-38 -16Q-34 -62 0 -62Q34 -62 38 -16z','#3f6fb5')),
+door:(c,p)=>doorway(p)+doorLeaf(p,0),
 pencil:c=>P('M0 0L-9 -20V-92H9V-20z',c||'#f2c23a')+R(-9,-100,18,12,'#e5697c',3),
 chair:c=>R(-50,-200,100,110,c||'#a7774a',8)+R(-58,-96,116,20,'#8a5a34',5)+R(-50,-76,14,76,'#7a5233')+R(36,-76,14,76,'#7a5233')
 };
 // SIZE brings the smaller drawings above up to real size
 const SIZE={sack:2.1,box:1.35,bag:1.2,table:1.5,chair:1.35};
 // how far below the hand an object hangs from a lowered arm, where a tall one is gripped, and how far below two hands its base is
-const HANG={bag:138,umbrella_closed:158,backpack:150,basket:175,lantern:60,bottle:60,medicine:40,fish:50,balloons:0,mic:20},GRIP={phone:46,cane:206,broom:210,guitar:120,sign:120,candle:40,balloons:6},TALL={sack:104,basket:52,box:14,guitar:60,backpack:40,trophy:24};
-const prop=p=>`<g data-p="${esc(p.type||'svg')}" transform="scale(${p.svg?1:SIZE[p.type]||1})"><g ${SK}>${p.svg||PROP[p.type](p.color)}</g>${p.label?T(0,p.type=='sack'?-42:-35,p.label.length>6?18:25,p.label,p.ink||INK):''}</g>`;
-
+const HANG={bag:138,umbrella_closed:158,backpack:150,basket:175,lantern:60,bottle:60,medicine:40,fish:50,balloons:0,mic:20},GRIP={phone:46,cane:206,broom:210,guitar:120,sign:120,candle:40,balloons:6},TALL={sack:104,basket:52,box:14,guitar:60,backpack:40,trophy:24,letter_open:34,photo:62};
+const TOPS={shoebox:74,box:88,table:128,sack:104,gift:88};   // where "on" puts a second object
+const prop=p=>`<g data-p="${esc(p.type||'svg')}" transform="scale(${p.svg?1:SIZE[p.type]||1})"><g ${SK}>${p.svg||PROP[p.type](p.color,p)}</g>${p.on?G(`translate(0 ${-(TOPS[p.type]||80)})`,prop(typeof p.on=='string'?{type:p.on}:p.on)):''}${p.label?T(0,p.type=='sack'?-42:-35,p.label.length>6?18:25,p.label,p.ink||INK):''}</g>`;
+/* a door in a wall, 290 x 640. The way out is drawn behind people and the leaf in front, so someone can stand there as it opens */
+const doorway=p=>`<g ${SK}>${R(-158,-656,316,656,'#7a5233',4)}${R(-140,-640,280,640,p&&p.time=='night'?'#1d2856':'#bfe3ef')}</g>`+(p&&p.time=='night'?C(70,-540,20,'#fdf3cf'):P('M-138 -130Q-40 -190 138 -140V-2H-138z','#8fbf86'));
+const doorLeaf=(p,u)=>`<g transform="translate(-140 0) scale(${n1((1-.86*u)*100)/100} 1)" ${SK}>${R(0,-640,280,640,(p&&p.color)||'#9a653c',3)}${R(34,-600,212,240,shade((p&&p.color)||'#9a653c',.14),4)}${R(34,-320,212,280,shade((p&&p.color)||'#9a653c',.14),4)}${C(252,-330,11,'#f2c94c')}</g>`;

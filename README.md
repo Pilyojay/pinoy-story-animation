@@ -41,6 +41,7 @@ The skill uses the first option available:
 | `scripts/sync.py` | Matches a voice recording to the captions |
 | `scripts/voice.py` | The free built-in voice |
 | `example.json` | A sample story that uses the main features |
+| `tests/jeepney-ride.json` | A test story for driving, doors, knocking and letters |
 | `tests/old-format.json` | A story in the older format, to check it still plays |
 
 ## Needs

@@ -1,8 +1,8 @@
 /* figure.js: draws one person. A pose is turned into a "rig" (plain numbers), rigs are blended so people move
    from one pose to the next, and the clothes from wardrobe.js are drawn over the rig. Feet are at 0,0; up is minus. */
 const POSES=['stand','wave','point','give','hold','cheer','hips','think','cover','phone','pray','sit','desk','desk_sleep','lie',
- 'kneel','mano','hug','crossed','facepalm','clap','salute','read','eat','carry','reach','bow','sweep','write'];
-const SEATED=['sit','desk','desk_sleep'],SEAT=-114;
+ 'kneel','mano','hug','crossed','facepalm','clap','salute','read','eat','carry','reach','bow','sweep','write','drive','drive_hurt','slump','chest','knock','open','pat'];
+const SEATED=['sit','desk','desk_sleep','drive','drive_hurt','slump'],WHEEL=-206,SEAT=-114;
 /* hip and shoulder height, head scale and height, half widths of shoulder waist hip, arm and leg thickness, arm bones */
 const BODY={
  toddler:{hip:-112,sh:-290,hs:1.12,hy:-408,sw:58,ww:58,hw:56,aw:24,lw:27,ua:56,fa:54},
@@ -19,7 +19,7 @@ const facing=s=>s.face=='back'?0:Math.sign(+s.face||0);
 /* ---------- pose -> numbers ---------- */
 function rig(c,s,t,m){
  const B=bodyOf(c),d=facing(s),D=d||1,q=s.pose||'stand',A=B.ua+B.fa,br=Math.sin(t*2.2+m.seed)*2,elder=ageOf(c)=='elder';
- const r={hip:B.hip,hx:0,lean:elder?D*3:0,tilt:0,piv:0,headx:elder?D*6:0,heady:B.hy,seat:0,rot:0,desk:0};
+ const r={hip:B.hip,hx:0,lean:elder?D*3:0,tilt:0,piv:0,headx:elder?D*6:0,heady:B.hy,seat:0,rot:0,desk:0,wheel:0};
  const leg=(k,kx,ky,fx,fy)=>{const n=k<0?'a':'b';r['k'+n+'x']=kx;r['k'+n+'y']=ky;r['f'+n+'x']=fx;r['f'+n+'y']=fy};
  const hand=(k,x,y)=>{const n=k<0?'a':'b';r['h'+n+'x']=x;r['h'+n+'y']=y};
  const rest=k=>hand(k,k*(B.sw+10),B.sh+16+A*.985+br);
@@ -42,6 +42,13 @@ function rig(c,s,t,m){
   desk(){r.desk=1;both(38,-210-drop)},
   write(){},
   desk_sleep(){r.desk=1;r.hip+=26;const y=-210-r.hip+B.hip;hand(-1,34,y);hand(1,-34,y);r.headx=D*16;r.heady=-206-97*B.hs-(r.hip-B.hip)+1.5*Math.sin(t*1.6);r.tilt=D*66;r.piv=1},
+  drive(){r.wheel=1;const w=(m.v??1)*7*Math.sin(t*1.7);hand(-1,-84,WHEEL-drop+w);hand(1,84,WHEEL-drop-w);r.heady+=(m.v??1)*2*Math.sin(t*9)},
+  drive_hurt(){r.wheel=1;hand(-D,-D*84,WHEEL-drop);hand(D,-D*12,B.sh+66+3*Math.sin(t*7));r.tilt=D*9;r.heady+=12;r.lean+=D*3},
+  slump(){r.wheel=1;r.hip+=22;const y=B.sh+16+A*.985;hand(-1,-B.sw-12,y);hand(1,B.sw+12,y);r.headx=D*10;r.heady=WHEEL-66*B.hs-(r.hip-B.hip);r.tilt=D*58;r.piv=1},
+  chest(){hand(D,-D*12,B.sh+66+3*Math.sin(t*7));hand(-D,-D*(B.hw+12),B.sh+126);r.tilt=D*10;r.lean+=D*7;r.heady+=8},
+  knock(){const w=Math.max(0,Math.sin(t*11))*(Math.sin(t*2.2)>-.3?1:0);hand(D,D*(B.sw+A*.46+20*w),B.sh-6)},
+  pat(){hand(D,D*(B.sw+A*.84),B.sh-12+7*Math.sin(t*6));r.lean+=D*3;r.tilt=D*8},
+  open(){const u=ez((m.s??9)/.9);hand(-D,-D*34,B.sh+98);hand(D,D*26,B.sh+L(92,18,u));r.tilt=D*4},
   lie(){r.rot=1;r.tilt=0;r.headx=0;r.lean=0},
   kneel(){r.hip=-100;for(const k of[-1,1])leg(k,k*B.hw*.6+d*8,-14,k*B.hw*.6-D*54,-4);both(8,B.sh+62);r.tilt=D*8},
   mano(){r.lean=D*13;r.tilt=D*14;hand(D,D*(ear+12),B.hy+14)},
@@ -59,8 +66,9 @@ function rig(c,s,t,m){
  }[q]||(()=>{}))();
  if(q=='write'){r.hip=SEAT-6;r.seat=r.desk=1;for(const k of[-1,1])leg(k,k*B.hw*.66+d*34,SEAT+4,k*B.hw*.66+d*38,0);const y=-210-(r.hip-B.hip);hand(-D,-D*30,y);hand(D,D*(34+7*Math.sin(t*9)),y-3-3*Math.abs(Math.sin(t*13)));r.tilt=D*9}
  if(s.hold&&hold0(s).type=='umbrella'&&!SEATED.includes(q)&&q!='lie')hand(D,D*(B.sw+A*.55),B.sh+58);
+ if(s.shake)for(const n of'ab'){r['h'+n+'x']+=5*Math.sin(t*47+(n=='a'?1:0));r['h'+n+'y']+=4*Math.sin(t*53)}
  // how the mood sits in the body
- const mo=s.mood;if(!['lie','desk_sleep','mano','bow'].includes(q)){
+ const mo=s.mood;if(!['lie','slump','desk_sleep','mano','bow'].includes(q)){
   if(mo=='sad'||mo=='cry'||mo=='tired'){r.tilt+=D*7;r.heady+=7;r.lean+=D*2;if(mo=='cry')r.heady+=2*Math.sin(t*14)}
   else if(mo=='laugh'){r.tilt+=Math.sin(t*9)*3;r.lean-=D*2;r.heady+=2*Math.sin(t*18)}
   else if(mo=='shock'){r.lean-=D*4;r.heady-=5}
@@ -309,20 +317,21 @@ const zzz=(x,y,t)=>rep(3,i=>{const q=(t*.4+i/3)%1;return `<text x="${(x+q*46).to
 function handAt(c,r,k){const n=k<0?'a':'b',B=bodyOf(c),a=r.lean*Math.PI/180,x=r['h'+n+'x'],y=r['h'+n+'y']-B.hip;return[r.hx+x*Math.cos(a)-y*Math.sin(a),r.hip+x*Math.sin(a)+y*Math.cos(a)]}
 function person(c,s,r,g,t,m){
  const B=bodyOf(c),d=facing(s),D=d||1,back=s.face=='back',skin=SKIN[c.skin]||c.skin||SKIN.tan,old=ageOf(c)=='elder',hc=c.hairColor||(old?'#b9b6b2':'#241813');
- const q=s.pose||'stand',drop=r.hip-B.hip,lie=q=='lie',desk=r.desk>.5,nap=q=='desk_sleep',mood=nap?'sleepy':s.mood||'neutral',asleep=nap||(lie&&mood=='sleepy');
+ const q=s.pose||'stand',drop=r.hip-B.hip,lie=q=='lie',desk=r.desk>.5,nap=q=='desk_sleep'||q=='slump',mood=nap?'sleepy':s.mood||'neutral',asleep=q=='desk_sleep'||(lie&&mood=='sleepy');
  let o=lie?'':E(0,3,(q=='kneel'?92:78),12,'#000','opacity=".2"');
- if(r.seat>.5&&s.seat!==false)o+=thin(R(-80,-306,160,30,'#a7774a',8)+R(-74,-262,148,24,'#a7774a',8)+R(-78,-292,14,180,'#8a5a34')+R(64,-292,14,180,'#8a5a34')+R(-76,-106,14,106,'#7a5233')+R(62,-106,14,106,'#7a5233')+R(-88,SEAT+2,176,20,'#8a5a34',6));
+ if(r.wheel>.5)o+=thin(R(-100,-352,200,352,'#7f2436',30)+R(-52,-400,104,66,'#7f2436',18));
+ else if(r.seat>.5&&s.seat!==false)o+=thin(R(-80,-306,160,30,'#a7774a',8)+R(-74,-262,148,24,'#a7774a',8)+R(-78,-292,14,180,'#8a5a34')+R(64,-292,14,180,'#8a5a34')+R(-76,-106,14,106,'#7a5233')+R(62,-106,14,106,'#7a5233')+R(-88,SEAT+2,176,20,'#8a5a34',6));
  const legs=legsOf(B,r,g,d,skin),low=r.seat>.5;
  // upper body, in its own space: it sinks with the hips and leans from them
  const arms=[-1,1].map(k=>{const n=k<0?'a':'b',Sh=[k*(B.sw-14),B.sh+19],[El,Hd]=elbow(Sh,[r['h'+n+'x'],r['h'+n+'y']],B.ua,B.fa,k);
   const point=q=='point'&&k==D&&!m.walk,th=Math.atan2(Hd[1]-El[1],Hd[0]-El[0]),hx=n1(Hd[0]+Math.cos(th)*5),hy=n1(Hd[1]+Math.sin(th)*5);
   return{k,Hd,s:tube([Sh,El,Hd],B.aw-5,skin)+sleeveOf(g,B,Sh,El,Hd,k)+(point?ln(`M${hx} ${hy}l${n1(Math.cos(th)*27)} ${n1(Math.sin(th)*27)}`,INK,15)+ln(`M${hx} ${hy}l${n1(Math.cos(th)*27)} ${n1(Math.sin(th)*27)}`,skin,8):'')+C(hx,hy,B.aw*.66,skin,SK3)+ln(`M${n1(hx+Math.cos(th-1.5*k*D)*4)} ${n1(hy+Math.sin(th-1.5*k*D)*4)}l${n1(Math.cos(th-.7*k*D)*9)} ${n1(Math.sin(th-.7*k*D)*9)}`,shade(skin,-.35),3)}});
- const h=s.hold?hold0(s):null,real=1/(sizeOf(c)||1);let held='',behind='';
- if(h&&!m.passing){const a=arms.find(x=>x.k==D),two=['hold','sit','read'].includes(q)&&h.type!='umbrella',k=(h.scale||.9)*real;
+ let h=s.hold?hold0(s):null;const real=1/(sizeOf(c)||1);let held='',behind='';
+ if(h&&!m.passing){const a=arms.find(x=>x.k==D),two=['hold','sit','read','open'].includes(q)&&h.type!='umbrella',k=(h.scale||.9)*real;if(q=='open')h={...h,u:ez(((m.s??9)-.15)/.9)};
   if(h.type=='umbrella'&&!h.svg)held=G(`translate(${pt(a.Hd)}) scale(${D*(h.scale||1)*real} ${(h.scale||1)*real}) rotate(${-14-r.lean*D})`,prop(h));
   else if(desk)held='';
   else if(q=='carry')behind=G(`translate(${D*(B.sw+40)} ${B.sh+22}) rotate(${D*-9}) scale(${k*.86})`,prop(h));
-  else if(two){const by=(arms[0].Hd[1]+arms[1].Hd[1])/2,tall=TALL[h.type]||0;held=G(`translate(${n1((arms[0].Hd[0]+arms[1].Hd[0])/2)} ${n1(by+(q=='sit'?6:26)+tall)}) scale(${k})`,prop(h))}
+  else if(two){const by=(arms[0].Hd[1]+arms[1].Hd[1])/2,tall=(TALL[h.type]||0)+(/^(paper|letter|letter_open|book|notebook)$/.test(h.type)&&B.hs>1?26:0);held=G(`translate(${n1((arms[0].Hd[0]+arms[1].Hd[0])/2)} ${n1(by+(q=='sit'?6:26)+tall)}) scale(${k})`,prop(h))}
   else{const hang=HANG[h.type],low=['stand'].includes(q)||m.walk;held=G(`translate(${pt(a.Hd)}) scale(${k})`,G(`translate(0 ${GRIP[h.type]??(low?hang??44:6)})`,prop(h)))}}
  const hat=s.hat===null?null:s.hat||g.hat,hatC=s.hatC||g.hatC,covered=['hood','veil','helmet'].includes(hat),hair=c.hair||'short';
  const rear=hatBack(hat,hatC)+(covered&&hat!='veil'?'':hat=='veil'&&g.full=='habit'?'':hairBack(hair,hc));
@@ -335,7 +344,10 @@ function person(c,s,r,g,t,m){
  const torso=clothes(c,g,B,d,r,t,m.walk>0),pack=(g.add||[]).includes('backpack')||s.backpack?thin(R(-B.sw-8,B.sh+14,B.sw*2+16,132,s.backpack&&s.backpack!==true?s.backpack:'#3f6fb5',22)):'';
  const up=x=>G(`translate(${n1(r.hx)} ${n1(drop)}) rotate(${n1(r.lean)} 0 ${B.hip})`,x),A=arms.map(a=>a.s).join('');
  const strap=s.backpack?[-1,1].map(k=>ln(`M${k*(B.sw-20)} ${B.sh}Q${k*(B.sw-6)} ${B.sh+50} ${k*(B.ww-2)} ${B.sh+96}`,INK,15)+ln(`M${k*(B.sw-20)} ${B.sh}Q${k*(B.sw-6)} ${B.sh+50} ${k*(B.ww-2)} ${B.sh+96}`,s.backpack===true?'#3f6fb5':s.backpack,8)).join(''):'';
- const bodyS=(back||nap?'':onHead(rear))+NECK(B,shade(skin,-.12))+torso+strap;
+ const bodyS=(back||nap?'':onHead(rear))+NECK(B,shade(skin,-.12))+torso+strap+(s.pocket&&!back?G(`translate(${D*B.sw*.46} ${B.sh+72})`,G('translate(0 6) rotate(-6) scale(.46)',prop(typeof s.pocket=='string'?{type:s.pocket}:s.pocket))+R(-25,-6,50,36,shade(g.over?g.overC:g.full?g.fullC:g.upC,-.12),4,SK3)):'')
+  +(s.wet&&!back?rep(7,i=>{const u=(t*.7+i*.37)%1;return P(`M${n1((i-3)*B.sw*.27)} ${n1(L(B.sh+40,B.hip+90,u))}q-7 12 0 16q7 -4 0 -16z`,'#a9dcf3',`stroke="${INK}" stroke-width="2" opacity="${n1((1-u)*10)/10}"`)}):'');
+ if(r.wheel>.5&&!lie){const a=(m.v??1)*7*Math.sin(t*1.7),w=G(`translate(0 ${WHEEL+8}) rotate(${q=='drive'?n1(a):0})`,E(0,0,92,58,'none',`stroke="${INK}" stroke-width="22"`)+E(0,0,92,58,'none','stroke="#5b4636" stroke-width="13"')+ln('M-82 0H82M0 4V52',INK,17)+ln('M-82 0H82M0 4V52','#5b4636',9)+E(0,4,25,18,'#c8d0d8',SK3));
+  return o+up(pack+bodyS+(nap?'':hd))+w+up(A+(nap?onHead(rear)+hd:''))}
  if(lie){const k=d<0?-1:1;return G(`translate(${k*280*r.rot} ${-92*r.rot}) rotate(${-90*k*r.rot})`,(low?'':legs)+up(pack+bodyS+A+hd))+(asleep?zzz(-k*150,-230,t):'')}
  if(desk){const top=thin(R(-116,-180,15,180,'#7a5233')+R(101,-180,15,180,'#7a5233')+R(-106,-180,212,70,'#b98a58')+R(-134,-200,268,24,'#d3a56c',6)+ln('M-90 -146H90','#9a7040',4)),
   item=h?G(`translate(${(nap?-1:1)*D*92} -198) scale(${(h.scale||.9)*real})`,prop(h)):q=='write'?thin(R(-46,-204,92,8,'#fff',2)):'';
@@ -345,3 +357,7 @@ function person(c,s,r,g,t,m){
 const lapCloth=(g,B,r,d)=>{const col=g.full?g.fullC:g.lowC;return P(skirtShape(B,B.hip-34,0,g.full&&LONG[g.full]>-50?34:24,0,1,d),col,SK)};
 // under a stiff hat only the sides of the hair show
 const hatHair=(h,c)=>['bald'].includes(h)?'':[-1,1].map(s=>P(`M${s*108} -400Q${s*118} -470 ${s*92} -486Q${s*84} -446 ${s*94} -404z`,c,SK)).join('');
+/* head and shoulders of someone from the cast, for a photo or a thought: centred on 0, bottom at y, cut to w x 2h */
+const plainWear=c=>jobWear(c)||(dressed(c)?outWear(c):null);
+function bust(id,y,w,h,mood){const c=STORY.cast[id];if(!c)return'';const s={pose:'stand',face:0,mood,hold:null},B=bodyOf(c),k=h*2/300,key=`b${id}${w}${h}`.replace(/\W/g,'_');
+ return`<clipPath id="${key}"><rect x="${-w}" y="${y-h*2}" width="${w*2}" height="${h*2}" rx="4"/></clipPath><g clip-path="url(#${key})"><g stroke="none" stroke-width="1" transform="translate(0 ${n1(y-(B.sh+62)*k)}) scale(${n1(k*1000)/1000})">${person({...c,id:c.id+'_pic'},s,rig(c,s,0,{seed:0,walk:0}),outfitOf(c,{_wear:{wear:plainWear(c)||c.outfit||'polo'}},STORY),1,{seed:0,walk:0}).replace(/data-h=/g,'data-pic=')}</g></g>`}
