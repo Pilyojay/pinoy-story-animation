@@ -27,7 +27,7 @@ If they give a script, keep their words and only split them into lines.
    - FIX THESE: mistakes that stop the film. Repeat until it says "checks passed".
    - WARDROBE: what each person wears in each scene and why. Read every line of it against the story.
    - CLOTHES TO FIX: missing age or job, wrong clothes for the place, changes without a reason, two people who look alike.
-   - LOOK AT THESE: WRONG PLACE (the line says inside, or driving, and the picture does not) must always be fixed. The rest: words the picture does not show, nobody moving for three lines, repeated shots. Leave one only if the line merely
+   - LOOK AT THESE: WRONG PLACE (the line says inside, driving, coffee shop or karinderya, and the picture does not) must always be fixed. The rest: words the picture does not show, nobody moving for three lines, repeated shots. Leave one only if the line merely
      mentions the thing ("hindi ako nakatulog"). It knows common words only.
    - HIDDEN OR CUT OFF: heads outside the picture, behind something or under the caption.
 4. **Look at every sheet** (one still per line). Passing the checks is not enough. For each still ask: right clothes for this person, place
@@ -127,7 +127,7 @@ When the user names their own friends, make it, and remind them once to ask thos
 
 - `age` toddler, child, teen, adult, elder: sets height, head, face and body. `sex` m, f. **Always give both.**
 - `job` student, teacher, principal, priest, nun, sakristan, farmer, fisherman, vendor, doctor, nurse, police, guard, soldier, tanod, firefighter,
-  construction, engineer, driver, rider, office, agent (call center), lawyer, boss, cook, waiter, maid, mechanic, seaman, kapitan, judge,
+  construction, engineer, driver, rider, office, agent (call center), lawyer, boss, cook, waiter, barista, maid, mechanic, seaman, kapitan, judge,
   athlete. **Give it to everyone who has one**; every pupil is a `student`.
 - `hair` short, side, spiky, flat, curtain, curly, buzz, bald, balding, cap, long, bob, ponytail, bun, pigtails, wavy, bangs, braids. `hairColor`
   (elders are grey by themselves). `skin` light, fair, tan, brown, dark.
@@ -166,10 +166,10 @@ It also hangs the decorations (`"decor":false` removes them).
 ### scenes
 
 **Inside or outside?** `house`, `kubo`, `school`, `church`, `store` and `jeepney` show the OUTSIDE of the building or vehicle. People who are home belong in `sala`,
-`kitchen` or `bedroom`; a driver at work belongs in `jeep_drive`. Decide this for every scene before anything else.
+`kitchen` or `bedroom`; a driver at work belongs in `jeep_drive`. A coffee shop, café or kapihan is `cafe`; a karinderya or turo-turo is `restaurant`. Never swap them. Decide this for every scene before anything else.
 
 **place**: house, kubo (nipa hut), sala, kitchen, bedroom, classroom, school, church (outside), altar (inside), office, street (barangay), city, store
-(sari-sari), market, farm, beach, hospital, restaurant (karinderya), jeepney (standing beside one), jeep_in (riding), jeep_drive (the driver's seat),
+(sari-sari), market, farm, beach, hospital, restaurant (a karinderya), cafe (a coffee shop), jeepney (standing beside one), jeep_in (riding), jeep_drive (the driver's seat),
 jeep_road (the jeepney driving past, seen from the side), doorstep (outside a front door), terminal, port, court, stage, cemetery,
 plain (with `color`). `name` changes the sign on a school or store. **time**: day, sunset, night, rain.
 `sign` is a label at the top, up to 20 characters, best on the first visit to a place.
@@ -182,7 +182,13 @@ Everything set stays until the scene ends. Put down an object with `"hold":null`
 **mood**: happy, neutral, sad, cry, shock, angry, smug, laugh, worried, love, sleepy, proud, shy, confused, tired, scared, determined.
 **pose**: stand, wave, point, give, hold (both hands), carry (on the shoulder), cheer, hips, think, cover, phone, pray, sit, desk, desk_sleep, write, lie, kneel,
 drive, drive_hurt (one hand on the chest), slump (head on the wheel), chest (hand on the chest), knock, open (an envelope), pat (a child's head),
-mano, bow, hug, crossed, facepalm, clap, salute, read, eat, reach, sweep.
+mano, bow, hug, crossed, facepalm, clap, salute, read, eat, drink, reach, sweep.
+- **Whoever sits stays seated.** After `sit`, `desk` or `drive`, a gesture (wave, point, give, hold, drink, eat, crossed, think, clap, phone and so on) is done from the chair.
+  They get up only when a line sets `stand` or another standing pose (kneel, mano, bow, hug, lie, sweep, carry, knock, hips, salute), or walks them to a new `x`.
+  So to end a wave, set `sit`, never `stand`, and give `stand` only to a line that says why (tumayo, umalis, sumalubong). `"seated":true` starts someone in a chair with
+  a gesture: `"pose":"eat","seated":true`. When the next scene is at the same place without a `fade`, leave `pose` and `x` out and they are still in the same seat.
+- People eat and drink seated at a table. In `cafe` the table comes by itself, between two people who sit (x 200 and 510) or beside one; elsewhere put `"table":true` on the scene
+  (`restaurant`, `kitchen`, `sala`), and `"table":false` removes it. A cup put down (`"hold":null`) stays on the table.
 - `sit` brings its own chair; add `"seat":false` when they sit on something already drawn. `desk` and `write` are at a school or office desk; what they
   `hold` lies on it. Put desks at least 270 apart.
 - Someone asleep is `desk_sleep` or `lie` with mood `sleepy`; `sleepy` alone is only drowsy. `lie` is 560 wide, so use x 360 with nobody beside

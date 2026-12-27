@@ -42,6 +42,7 @@ The skill uses the first option available:
 | `scripts/voice.py` | The free built-in voice |
 | `example.json` | A sample story that uses the main features |
 | `tests/jeepney-ride.json` | A test story for driving, doors, knocking and letters |
+| `tests/coffee-shop.json` | A test story for the coffee shop, the karinderya and staying seated |
 | `tests/old-format.json` | A story in the older format, to check it still plays |
 
 ## Needs

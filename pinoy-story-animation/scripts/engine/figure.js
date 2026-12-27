@@ -1,8 +1,15 @@
 /* figure.js: draws one person. A pose is turned into a "rig" (plain numbers), rigs are blended so people move
    from one pose to the next, and the clothes from wardrobe.js are drawn over the rig. Feet are at 0,0; up is minus. */
 const POSES=['stand','wave','point','give','hold','cheer','hips','think','cover','phone','pray','sit','desk','desk_sleep','lie',
- 'kneel','mano','hug','crossed','facepalm','clap','salute','read','eat','carry','reach','bow','sweep','write','drive','drive_hurt','slump','chest','knock','open','pat'];
+ 'kneel','mano','hug','crossed','facepalm','clap','salute','read','eat','drink','carry','reach','bow','sweep','write','drive','drive_hurt','slump','chest','knock','open','pat'];
 const SEATED=['sit','desk','desk_sleep','drive','drive_hurt','slump'],WHEEL=-206,SEAT=-114;
+/* Sitting is a state, not only a pose: whoever sits keeps sitting while they wave, point, drink or talk, until the story
+   gives them a pose from STANDS or has them walk. "seated" is chair, desk, wheel or false. */
+const STANDS=['stand','kneel','mano','bow','hug','lie','sweep','carry','knock','hips','salute'],SEATKIND=q=>/^(desk|desk_sleep|write)$/.test(q)?'desk':/^(drive|drive_hurt|slump)$/.test(q)?'wheel':q=='sit'?'chair':'',RESTING={chair:'sit',desk:'desk',wheel:'drive'};
+function takeSeat(p,was,moved,asked){const k=SEATKIND(p.pose);
+ if(asked===false){p.seated=false;if(k)p.pose='stand'}
+ else if(asked){p.seated=k||(typeof asked=='string'?asked:was||'chair');if(STANDS.includes(p.pose))p.pose=RESTING[p.seated]}
+ else p.seated=k||(moved||STANDS.includes(p.pose)?false:was||false)}
 /* hip and shoulder height, head scale and height, half widths of shoulder waist hip, arm and leg thickness, arm bones */
 const BODY={
  toddler:{hip:-112,sh:-290,hs:1.12,hy:-408,sw:58,ww:58,hw:56,aw:24,lw:27,ua:56,fa:54},
@@ -25,8 +32,11 @@ function rig(c,s,t,m){
  const rest=k=>hand(k,k*(B.sw+10),B.sh+16+A*.985+br);
  for(const k of[-1,1]){leg(k,k*B.hw*.5,B.hip/2,k*B.hw*.54,0);rest(k)}
  const ear=102*B.hs,chin=B.hy+100*B.hs,both=(x,y)=>[-1,1].forEach(k=>hand(k,k*x,y));
- if(SEATED.includes(q)){r.hip=SEAT-6;r.seat=1;for(const k of[-1,1])leg(k,k*B.hw*.66+d*34,SEAT+4,k*B.hw*.66+d*38,0)}
- const drop=r.hip-B.hip;   // hands are given inside the upper body, which moves down by this much
+ if(SEATED.includes(q)||s.seated&&q!='write'){r.hip=SEAT-6;r.seat=1;for(const k of[-1,1])leg(k,k*B.hw*.66+d*34,SEAT+4,k*B.hw*.66+d*38,0)}
+ if(s.seated=='desk')r.desk=1;if(s.seated=='wheel')r.wheel=1;
+ const drop=r.hip-B.hip;
+ // the hand a seated gesture does not use rests on the lap, the desk or the wheel
+ if(s.seated&&!SEATED.includes(q))for(const k of[-1,1])s.seated=='desk'?hand(k,k*38,-210-drop):s.seated=='wheel'?hand(k,k*84,WHEEL-drop):hand(k,k*B.hw*.62+d*26,SEAT-drop-10);   // hands are given inside the upper body, which moves down by this much
  ({
   wave(){hand(D,D*(ear+34+12*Math.sin(t*10)),B.sh-A*.36)},
   point(){hand(D,D*(B.sw+A-24),B.sh+8+br)},
@@ -38,7 +48,7 @@ function rig(c,s,t,m){
   cover(){both(38,B.hy+58*B.hs)},
   phone(){hand(D,D*(ear+2),B.hy+46*B.hs);r.tilt=D*5},
   pray(){both(8,B.sh+62);r.tilt=D*5},
-  sit(){both(B.hw*.66,0);hand(-1,-B.hw*.62+d*26,SEAT-drop-10);hand(1,B.hw*.62+d*26,SEAT-drop-10)},
+  sit(){both(B.hw*.66,0);hand(-1,-B.hw*.62+d*26,SEAT-drop-10);hand(1,B.hw*.62+d*26,SEAT-drop-10);if(s.attable)for(const k of[-1,1])hand(k,D*62+k*22,-206-drop)},
   desk(){r.desk=1;both(38,-210-drop)},
   write(){},
   desk_sleep(){r.desk=1;r.hip+=26;const y=-210-r.hip+B.hip;hand(-1,34,y);hand(1,-34,y);r.headx=D*16;r.heady=-206-97*B.hs-(r.hip-B.hip)+1.5*Math.sin(t*1.6);r.tilt=D*66;r.piv=1},
@@ -60,6 +70,7 @@ function rig(c,s,t,m){
   salute(){hand(D,D*(ear-2),B.hy+2)},
   read(){both(40,B.sh+84+br);r.tilt=D*4},
   eat(){const u=.5+.5*Math.sin(t*4);hand(-D,-D*30,B.sh+104);hand(D,D*L(44,22,u),L(B.sh+100,B.hy+66*B.hs,u))},
+  drink(){const u=ez(cl(1.6*Math.sin(t*1.9)+.5)),low=s.attable?-206-drop:B.sh+104;hand(-D,-D*(s.attable?-34:30),low);hand(D,D*L(62,30,u),L(low,B.hy+112*B.hs,u));r.tilt-=D*5*u},
   carry(){hand(D,D*(B.sw+26),B.sh-34);r.lean-=D*3},
   reach(){hand(D,D*(ear+24),B.sh-A*.5)},
   sweep(){const w=16*Math.sin(t*4);hand(D,D*(B.sw+30)+w,B.sh+78);hand(-D,D*34+w*.6,B.sh+58);r.lean=D*5+w*.1}
@@ -326,12 +337,12 @@ function person(c,s,r,g,t,m){
  const arms=[-1,1].map(k=>{const n=k<0?'a':'b',Sh=[k*(B.sw-14),B.sh+19],[El,Hd]=elbow(Sh,[r['h'+n+'x'],r['h'+n+'y']],B.ua,B.fa,k);
   const point=q=='point'&&k==D&&!m.walk,th=Math.atan2(Hd[1]-El[1],Hd[0]-El[0]),hx=n1(Hd[0]+Math.cos(th)*5),hy=n1(Hd[1]+Math.sin(th)*5);
   return{k,Hd,s:tube([Sh,El,Hd],B.aw-5,skin)+sleeveOf(g,B,Sh,El,Hd,k)+(point?ln(`M${hx} ${hy}l${n1(Math.cos(th)*27)} ${n1(Math.sin(th)*27)}`,INK,15)+ln(`M${hx} ${hy}l${n1(Math.cos(th)*27)} ${n1(Math.sin(th)*27)}`,skin,8):'')+C(hx,hy,B.aw*.66,skin,SK3)+ln(`M${n1(hx+Math.cos(th-1.5*k*D)*4)} ${n1(hy+Math.sin(th-1.5*k*D)*4)}l${n1(Math.cos(th-.7*k*D)*9)} ${n1(Math.sin(th-.7*k*D)*9)}`,shade(skin,-.35),3)}});
- let h=s.hold?hold0(s):null;const real=1/(sizeOf(c)||1);let held='',behind='';
+ let h=s.hold?{...hold0(s)}:null;const real=1/(sizeOf(c)||1);let held='',behind='';
  if(h&&!m.passing){const a=arms.find(x=>x.k==D),two=['hold','sit','read','open'].includes(q)&&h.type!='umbrella',k=(h.scale||.9)*real;if(q=='open')h={...h,u:ez(((m.s??9)-.15)/.9)};
   if(h.type=='umbrella'&&!h.svg)held=G(`translate(${pt(a.Hd)}) scale(${D*(h.scale||1)*real} ${(h.scale||1)*real}) rotate(${-14-r.lean*D})`,prop(h));
-  else if(desk)held='';
+  else if(desk&&(['desk','desk_sleep','write'].includes(q)||/^(laptop|book|notebook|paper|pencil|box)$/.test(h.type)&&!['hold','give','read','open'].includes(q))){held='';h.lies=1}
   else if(q=='carry')behind=G(`translate(${D*(B.sw+40)} ${B.sh+22}) rotate(${D*-9}) scale(${k*.86})`,prop(h));
-  else if(two){const by=(arms[0].Hd[1]+arms[1].Hd[1])/2,tall=(TALL[h.type]||0)+(/^(paper|letter|letter_open|book|notebook)$/.test(h.type)&&B.hs>1?26:0);held=G(`translate(${n1((arms[0].Hd[0]+arms[1].Hd[0])/2)} ${n1(by+(q=='sit'?6:26)+tall)}) scale(${k})`,prop(h))}
+  else if(two){const by=(arms[0].Hd[1]+arms[1].Hd[1])/2,tall=(TALL[h.type]||0)+(/^(paper|letter|letter_open|book|notebook)$/.test(h.type)&&B.hs>1?26:0);held=G(`translate(${n1((arms[0].Hd[0]+arms[1].Hd[0])/2+(s.attable&&q=='sit'?D*30:0))} ${n1(by+(q=='sit'?6:26)+tall)}) scale(${k})`,prop(h))}
   else{const hang=HANG[h.type],low=['stand'].includes(q)||m.walk;held=G(`translate(${pt(a.Hd)}) scale(${k})`,G(`translate(0 ${GRIP[h.type]??(low?hang??44:6)})`,prop(h)))}}
  const hat=s.hat===null?null:s.hat||g.hat,hatC=s.hatC||g.hatC,covered=['hood','veil','helmet'].includes(hat),hair=c.hair||'short';
  const rear=hatBack(hat,hatC)+(covered&&hat!='veil'?'':hat=='veil'&&g.full=='habit'?'':hairBack(hair,hc));
@@ -350,9 +361,9 @@ function person(c,s,r,g,t,m){
   return o+up(pack+bodyS+(nap?'':hd))+w+up(A+(nap?onHead(rear)+hd:''))}
  if(lie){const k=d<0?-1:1;return G(`translate(${k*280*r.rot} ${-92*r.rot}) rotate(${-90*k*r.rot})`,(low?'':legs)+up(pack+bodyS+A+hd))+(asleep?zzz(-k*150,-230,t):'')}
  if(desk){const top=thin(R(-116,-180,15,180,'#7a5233')+R(101,-180,15,180,'#7a5233')+R(-106,-180,212,70,'#b98a58')+R(-134,-200,268,24,'#d3a56c',6)+ln('M-90 -146H90','#9a7040',4)),
-  item=h?G(`translate(${(nap?-1:1)*D*92} -198) scale(${(h.scale||.9)*real})`,prop(h)):q=='write'?thin(R(-46,-204,92,8,'#fff',2)):'';
-  return o+up(pack+bodyS+(nap?'':hd))+legs+top+up(A+(nap?onHead(rear)+hd:''))+item+(asleep?zzz(D*60,-420,t):'')}
- return o+(low?up(pack+bodyS)+legs+(g.full||['skirt','longskirt'].includes(g.low)?up(lapCloth(g,B,r,d)):'')+up(hd+held+A):legs+up((back?'':pack)+behind+bodyS+hd+held+A+(back?pack:'')))}
+  item=h&&h.lies?G(`translate(${(nap?-1:1)*D*92} -198) scale(${(h.scale||.9)*real})`,prop(h)):q=='write'?thin(R(-46,-204,92,8,'#fff',2)):'';
+  return o+up(pack+bodyS+(nap?'':hd))+legs+top+up(held+A+(nap?onHead(rear)+hd:''))+item+(asleep?zzz(D*60,-420,t):'')}
+ return o+(low?up(pack+bodyS)+legs+(g.full||['skirt','longskirt'].includes(g.low)?up(lapCloth(g,B,r,d)):'')+up(hd+(s.attable&&['sit','drink'].includes(q)?A+held:held+A)):legs+up((back?'':pack)+behind+bodyS+hd+held+A+(back?pack:'')))}
 // a skirt over the lap, drawn above the thighs
 const lapCloth=(g,B,r,d)=>{const col=g.full?g.fullC:g.lowC;return P(skirtShape(B,B.hip-34,0,g.full&&LONG[g.full]>-50?34:24,0,1,d),col,SK)};
 // under a stiff hat only the sides of the hair show

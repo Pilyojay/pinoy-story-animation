@@ -11,20 +11,31 @@ function autoCam(l,li,st,prev,last,s){if(li==0||Object.values(st).some(p=>p.thou
  if(Object.keys(l.set||{}).some(id=>l.set[id].x!==undefined)||l.give)return'wide';
  const m=on.find(id=>STRONG.includes(st[id].mood)&&st[id].mood!=prev[id].mood);let c=m?'close:'+m:l.who&&on.includes(l.who)?'medium:'+l.who:on.length==1?'medium:'+on[0]:on.length==2&&/^(close|medium)/.test(last)?`two:${on[0]},${on[1]}`:'wide';
  if(c==last&&c!='wide')c=on.length==2?`two:${on[0]},${on[1]}`:'wide';return c}
+const k0Give=(l,id)=>l.give&&l.give.from==id;
+/* the table people sit at: always in a cafe, elsewhere with "table":true on the scene; "table":false takes it away */
+function tableAt(s,seats){if(!(s.table??(s.place=='cafe'&&!s.bgSvg))||!seats.length)return null;const v=seats.sort((a,b)=>a.x-b.x);let best=null;
+ for(let i=1;i<v.length;i++){const g=v[i].x-v[i-1].x;if(g<=420&&(!best||g<best.g))best={g,x:(v[i].x+v[i-1].x)/2}}
+ return{x:best?best.x:cl(v[0].x+v[0].d*150,110,610),round:s.place=='cafe'}}
 function build(){let t=0,lastCam='';MODERN=STORY.autocam??Object.values(STORY.cast).some(dressed);dressAll(STORY);
  STORY.scenes.forEach((s,si)=>{const st={},t0=t;(s.people||[]).forEach(p=>st[p.id]={mood:'neutral',pose:'stand',x:360,_free:p.face===undefined,...p,face:p.face??0});
+  const seats=[],cups={};
+  // the same people at the same place again: whoever was sitting there still sits, in the same seat
+  (s.people||[]).forEach(p=>{const o=st[p.id];let was=false;if(si&&!s.fade&&!s.trans&&!s.bgSvg)for(let j=si-1;j>=0;j--){const z=STORY.scenes[j],e=z._end&&z._end[p.id];if(e){if(z.place==s.place&&!z.bgSvg&&seen(e)&&e.seated){was=e.seated;s._again=[...(s._again||[]),p.id];if((z._cups||{})[p.id]&&!p.hold)cups[p.id]=z._cups[p.id];if(p.x===undefined)o.x=e.x;if(p.pose===undefined)o.pose=RESTING[was]}break}if(z.fade||z.trans)break}takeSeat(o,was,false,p.seated)});
   faceAuto(st);let after=null;
   s.lines.forEach((l,li)=>{if(after){after();after=null}const prev=copy(st);
-   for(const k in l.set||{}){st[k]={...(st[k]||{}),...l.set[k]};if(l.set[k].face!==undefined)st[k]._free=false}
+   for(const k in l.set||{}){st[k]={...(st[k]||{}),...l.set[k]};if(l.set[k].face!==undefined)st[k]._free=false;const a=prev[k]||{};takeSeat(st[k],a.seated,a.x!==undefined&&Math.hypot(a.x-st[k].x,(a.y||0)-(st[k].y||0))>5,l.set[k].seated)}
    const d=l.d||Math.max(1.3,l.say.length/14.5+.35)+(l.gap||0);let pass=null;
    if(l.give){const{from,to,what}=l.give,a=st[from],b=st[to];if(a&&b){const item=what||a.hold,dir=Math.sign(b.x-a.x)||1,keep=(l.set||{})[to]||{};a.hold=item;a.pose=b.pose='give';b.hold=null;a.face=dir;b.face=-dir;a._free=b._free=false;prev[from].hold=item;
-     const wt=Math.max(walkTime(prev[from],a,d),walkTime(prev[to],b,d)),ta=t+Math.min(d-.5,wt+Math.min(.75,d*.35));pass={from,to,item,ta,tb:ta+.32};after=()=>{a.hold=null;a.pose='stand';b.hold=item;b.pose=keep.pose||'hold'}}}
+     const wt=Math.max(walkTime(prev[from],a,d),walkTime(prev[to],b,d)),ta=t+Math.min(d-.5,wt+Math.min(.75,d*.35));pass={from,to,item,ta,tb:ta+.32};after=()=>{a.hold=null;a.pose=RESTING[a.seated]||'stand';b.hold=item;b.pose=keep.pose||RESTING[b.seated]||'hold'}}}
    faceAuto(st);
    const ch=chunk(l.say),tot=ch.reduce((a,c)=>a+c.length+3,0);let q=t;const sp=d-.12;
    const caps=ch.map(c=>{const e=q+sp*(c.length+3)/tot,r=[q,e,c];q=e;return r});if(caps.length)caps[caps.length-1][1]=t+d;
    const cam=l.cam||s.cam||(MODERN?autoCam(l,li,st,prev,lastCam,s):'wide');lastCam=cam;
-   TL.push({s,si,li,t0:t,t1:t+d,l,caps,prev,st:copy(st),cam,pass});t+=d});
-  TL.filter(x=>x.si==si).forEach(x=>{x.s0=t0;x.s1=t})});
+   for(const id in st){const p=st[id];if(p.seated=='chair'&&p.seat!==false&&seen(p)&&!(p.y<-60)&&!seats.some(q=>Math.abs(q.x-p.x)<90))seats.push({x:p.x,d:Math.sign(+p.face||0)||(p.x<360?1:-1)});
+    if(p.hold&&hold0(p).type=='cup')cups[id]=p.seated?p.hold:null;else if(!p.seated||k0Give(l,id))cups[id]=null}
+   TL.push({s,si,li,left:Object.keys(cups).filter(id=>cups[id]&&!st[id].hold).map(id=>({id,cup:cups[id]})),t0:t,t1:t+d,l,caps,prev,st:copy(st),cam,pass});t+=d});
+  s._end=copy(st);s._cups=cups;s._table=tableAt(s,seats);
+  TL.filter(x=>x.si==si).forEach(x=>{x.s0=t0;x.s1=t;if(s._table)for(const q of[x.st,x.prev])for(const id in q)q[id].attable=q[id].seated=='chair'&&Math.abs(q[id].x-s._table.x)<230})});
  TL.forEach((k,i)=>k.next=TL[i+1]);DUR=t+(STORY.tail??.6)}
 
 /* ---------- camera ---------- wide, medium:id, close:id, two:a,b, item:type */
@@ -55,9 +66,9 @@ function actor(k,id,i,f){const c=STORY.cast[id],a=k.prev[id]||k.st[id],b={...k.s
  const talk=k.l.who==id&&f<k.t1-.15,m={seed:i*1.7+1,talk,walk:0,v:V,s:a.pose!=b.pose&&k.li>0||k.li==0?f-k.t0-md:9},P0=k.pass;let passing=false;
  if(P0&&(P0.from==id||P0.to==id)){if(f>=P0.ta&&f<P0.tb)passing=true;if(f>=P0.tb)b.hold=P0.to==id?P0.item:null;else if(P0.to==id)b.hold=null}
  let s=b,r;
- if(mv){const dir=Math.sign(b.x-a.x),v=Math.hypot(b.x-a.x,((b.y||0)-(a.y||0))*1.3)/md/sz;s={...b,face:dir,pose:['hold','carry'].includes(b.pose)?b.pose:'stand'};m.run=v*sz>430;m.walk=Math.min(1,(f-k.t0)/.14,(k.t0+md-f)/.14);m.w=v*Math.PI/(m.run?140:92);if(m.walk<=0)m.walk=.001;r=rig(c,s,f,m)}
+ if(mv){const dir=Math.sign(b.x-a.x),v=Math.hypot(b.x-a.x,((b.y||0)-(a.y||0))*1.3)/md/sz;s={...b,seated:false,face:dir,pose:['hold','carry'].includes(b.pose)?b.pose:'stand'};m.run=v*sz>430;m.walk=Math.min(1,(f-k.t0)/.14,(k.t0+md-f)/.14);m.w=v*Math.PI/(m.run?140:92);if(m.walk<=0)m.walk=.001;r=rig(c,s,f,m)}
  else{r=rig(c,b,f,m);const same=a.pose==b.pose&&a.mood==b.mood&&a.face==b.face&&JSON.stringify(a.hold)==JSON.stringify(b.hold),t0=k.t0+md,w=(f-t0)/.34;
-  if(!same&&w<1&&k.li+md>0){const from=rig(c,md?{...b,pose:'stand',mood:b.mood}:a,f,{...m,talk:false}),e=ez(w);r=mixRig(from,r,e+Math.sin(e*Math.PI)*.06)}
+  if(!same&&w<1&&k.li+md>0){const from=rig(c,md?{...b,seated:false,pose:'stand',mood:b.mood}:a,f,{...m,talk:false}),e=ez(w);r=mixRig(from,r,e+Math.sin(e*Math.PI)*.06)}
   if(a.mood!=b.mood&&k.li>0)m.u=f-k.t0}
  m.passing=passing;const y=GY+py+(V?V*3*Math.sin(f*13+i):0),g=outfitOf(c,b,STORY);if(b.wet)for(const q of['upC','lowC','fullC','overC'])if(g[q])g[q]=shade(g[q],-.22);
  return{id,x,y,sz,s,r,c,m,depth:py+(b.pose=='hug'?1-sz*.5:0),svg:()=>`<g transform="translate(${n1(x)} ${n1(y)}) scale(${n1(sz*1000)/1000})">${person(c,s,r,g,f,m)}</g>`}}
@@ -77,7 +88,7 @@ function frame(f){f=cl(f,0,DUR-.001);const k=TL.find(x=>f<x.t1)||TL[TL.length-1]
   return`<g transform="translate(${p.x} ${n1((p.y||GY+20)+dy)}) scale(${sc.toFixed(3)})">${prop(p)}</g>`};
  const cast=Object.keys(k.st).map((id,i)=>actor(k,id,i,f)).filter(a=>a.x>-420&&a.x<1140&&!a.s.hidden);
  // a door: the way out behind everyone, its leaf in front of whoever stands in it. "open" is the line on which it opens, or true
- const doors=live.filter(p=>p.type=='door'),leaf=p=>{const o=p.open===true?1:typeof p.open=='number'&&k.li>=p.open?ez((f-TL.find(x=>x.si==k.si&&x.li==p.open).t0)/.5):0,sc=p.scale||.85,at=x=>G(`translate(${p.x} ${p.y||866}) scale(${sc})`,x),q={time:tm,...p};return{depth:(p.y||866)-GY+34,back:at(doorway(q)),svg:()=>at(doorLeaf(q,o))}},D=doors.map(leaf);
+ const doors=live.filter(p=>p.type=='door'),leaf=p=>{const o=p.open===true?1:typeof p.open=='number'&&k.li>=p.open?ez((f-TL.find(x=>x.si==k.si&&x.li==p.open).t0)/.5):0,sc=p.scale||.85,at=x=>G(`translate(${p.x} ${p.y||866}) scale(${sc})`,x),q={time:tm,...p};return{depth:(p.y||866)-GY+34,back:at(doorway(q)),svg:()=>at(doorLeaf(q,o))}},D=doors.map(leaf);if(s._table){const q=s._table;D.push({depth:18,back:'',svg:()=>G(`translate(${n1(q.x)} ${GY+24})`,diningTable(q.round))+k.left.map(c=>{const p=k.st[c.id];return G(`translate(${n1(p.x+(Math.sign(q.x-p.x)||1)*62)} ${GY-196}) scale(.9)`,prop(hold0({hold:c.cup})))}).join('')})}
  let fg=D.map(d=>d.back).join('')+live.filter(p=>p.behind&&p.type!='door').map(draw).join('')+[...cast,...D].sort((a,b)=>a.depth-b.depth).map(a=>a.svg()).join('')+live.filter(p=>!p.behind&&p.type!='door').map(draw).join('');
  if(k.pass&&f>=k.pass.ta&&f<k.pass.tb){const w=a=>{const h=handAt(a.c,a.r,facing(a.s)||1);return[a.x+h[0]*a.sz,a.y+h[1]*a.sz]},A=cast.find(a=>a.id==k.pass.from),Z=cast.find(a=>a.id==k.pass.to),h=hold0({hold:k.pass.item});
   if(A&&Z){const u=ez((f-k.pass.ta)/(k.pass.tb-k.pass.ta)),p=along(w(A),w(Z),u);fg+=G(`translate(${n1(p[0])} ${n1(p[1]+6-14*Math.sin(u*Math.PI))}) scale(${(h.scale||.9)*(A.s.scale||1)})`,prop(h))}}

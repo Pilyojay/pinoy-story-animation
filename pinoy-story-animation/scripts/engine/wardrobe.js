@@ -81,6 +81,7 @@ const WEAR={
  office_f:{is:'office clothes',up:'blouse',low:'skirt',over:'suit',feet:'heels',upC:'#fbfaf5',lowC:'#2b3040',overC:'@top',add:['idlace']},
  agent:{is:'call centre clothes and headset',up:'polo',low:'pants',feet:'sneaker',upC:'@top',lowC:'#3f5679',add:['headset','idlace']},
  cook:{is:'cook\'s whites and hat',up:'button',low:'pants',over:'apron',feet:'sneaker',hat:'chef',upC:'#fbfaf5',lowC:'#3b3f4c',overC:'#fdfdfb'},
+ barista:{is:'barista\'s polo and apron',up:'polo',low:'pants',over:'apron',feet:'sneaker',upC:'#2f2a2a',lowC:'#3f4a5c',overC:'#6b4a35'},
  waiter:{is:'waiter\'s uniform',up:'button',low:'pants',over:'apron',feet:'leather',upC:'#fbfaf5',lowC:'#22242c',overC:'#22242c',add:['bow']},
  maid:{is:'kasambahay uniform',full:'dress',over:'apron',feet:'tsinelas',fullC:'#7fa8c9',overC:'#fdfdfb'},
  mechanic:{is:'mechanic\'s coveralls',up:'button',low:'pants',feet:'boots',upC:'#3f5f86',lowC:'#3f5f86',add:['patch','towel'],short:1},
@@ -102,7 +103,7 @@ const JOB={
  police:['police','police',['*']],guard:['guard','guard',['*']],soldier:['soldier','soldier',['*']],tanod:['tanod','tanod',['street','store','court','house','kubo']],firefighter:['firefighter','firefighter',['*']],
  construction:['construction','construction',['*']],engineer:['engineer','engineer',['*']],driver:['driver','driver',['jeepney','jeep_in','jeep_drive','jeep_road','terminal','street','city','port']],rider:['rider','rider',['*']],
  office:['office_m','office_f',['office','city']],agent:['agent','agent',['office','city']],lawyer:['suit','office_f',['office','city','stage']],boss:['suit','office_f',['*']],
- cook:['cook','cook',['restaurant','kitchen']],waiter:['waiter','waiter',['restaurant']],maid:['maid','maid',HOME],mechanic:['mechanic','mechanic',['street','terminal','plain']],
+ cook:['cook','cook',['restaurant','kitchen']],waiter:['waiter','waiter',['restaurant','cafe']],barista:['barista','barista',['cafe']],maid:['maid','maid',HOME],mechanic:['mechanic','mechanic',['street','terminal','plain']],
  seaman:['seaman','seaman',['port']],kapitan:['kapitan','office_f',['*']],judge:['judge','judge',['office','stage']],athlete:['athlete','athlete',['court']]
 };
 // what the occasion asks of everyone who has no special part in it: [man, woman]

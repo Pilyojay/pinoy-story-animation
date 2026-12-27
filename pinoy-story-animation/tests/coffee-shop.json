@@ -1,0 +1,235 @@
+{
+ "title": "Ang Upuan sa Bintana",
+ "cast": {
+  "mara": {
+   "age": "adult",
+   "sex": "f",
+   "job": "office",
+   "hair": "long",
+   "skin": "tan",
+   "top": "#d8607f"
+  },
+  "jun": {
+   "age": "adult",
+   "sex": "m",
+   "hair": "side",
+   "skin": "brown",
+   "top": "#3f8f6b",
+   "glasses": true
+  },
+  "kat": {
+   "age": "adult",
+   "sex": "f",
+   "job": "barista",
+   "hair": "bun",
+   "skin": "fair"
+  }
+ },
+ "scenes": [
+  {
+   "place": "cafe",
+   "sign": "COFFEE SHOP",
+   "people": [
+    {
+     "id": "mara",
+     "x": 200,
+     "pose": "sit",
+     "hold": "cup"
+    },
+    {
+     "id": "jun",
+     "x": 920
+    }
+   ],
+   "lines": [
+    {
+     "say": "Sa coffee shop, mag-isa akong nagkakape."
+    },
+    {
+     "say": "May lalaking lumapit sa mesa ko.",
+     "set": {
+      "jun": {
+       "x": 510,
+       "mood": "shy"
+      },
+      "mara": {
+       "pose": "drink"
+      }
+     }
+    },
+    {
+     "say": "Miss, puwede bang umupo rito?",
+     "who": "jun",
+     "cam": "two:mara,jun",
+     "set": {
+      "mara": {
+       "mood": "shock",
+       "pose": "sit",
+       "hold": null
+      }
+     }
+    },
+    {
+     "say": "Umupo siya, tapos natawa ako.",
+     "set": {
+      "jun": {
+       "pose": "sit",
+       "mood": "laugh"
+      },
+      "mara": {
+       "pose": "cover",
+       "mood": "laugh"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "place": "cafe",
+   "people": [
+    {
+     "id": "mara",
+     "x": 200,
+     "pose": "wave",
+     "mood": "happy"
+    },
+    {
+     "id": "kat",
+     "x": 920
+    },
+    {
+     "id": "jun",
+     "x": 510
+    }
+   ],
+   "cam": "wide",
+   "lines": [
+    {
+     "say": "Tinawag ko ang barista."
+    },
+    {
+     "say": "Isa pa, please!",
+     "who": "mara",
+     "set": {
+      "mara": {
+       "pose": "point"
+      },
+      "jun": {
+       "pose": "crossed",
+       "mood": "smug"
+      }
+     }
+    },
+    {
+     "say": "Dinala niya ang mainit na kape.",
+     "set": {
+      "kat": {
+       "x": 355,
+       "y": -150,
+       "scale": 0.86,
+       "mood": "happy",
+       "hold": "cup"
+      },
+      "jun": {
+       "pose": "sit"
+      }
+     },
+     "give": {
+      "from": "kat",
+      "to": "mara",
+      "what": "cup"
+     }
+    },
+    {
+     "say": "Tumayo si Jun para magbayad.",
+     "set": {
+      "jun": {
+       "pose": "stand",
+       "hold": "money"
+      },
+      "mara": {
+       "pose": "drink"
+      },
+      "kat": {
+       "x": 920
+      }
+     }
+    }
+   ]
+  },
+  {
+   "place": "restaurant",
+   "fade": true,
+   "sign": "KARINDERYA",
+   "table": true,
+   "people": [
+    {
+     "id": "mara",
+     "x": 190,
+     "pose": "eat",
+     "seated": true,
+     "hold": "food"
+    },
+    {
+     "id": "jun",
+     "x": 510,
+     "pose": "sit",
+     "mood": "happy"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Ngayon, sa karinderya na kami kumakain."
+    },
+    {
+     "say": "Mas masarap ang adobo rito!",
+     "who": "jun",
+     "set": {
+      "jun": {
+       "pose": "clap",
+       "mood": "laugh"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "place": "classroom",
+   "trans": "iris",
+   "people": [
+    {
+     "id": "mara",
+     "x": 210,
+     "pose": "desk",
+     "hold": "book",
+     "wear": "uniform_f",
+     "why": "memory of school"
+    },
+    {
+     "id": "jun",
+     "x": 510,
+     "pose": "desk",
+     "wear": "uniform_m",
+     "why": "memory of school"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Naalala ko, magkaklase pala kami noon."
+    },
+    {
+     "say": "Ako ang laging nagtataas ng kamay.",
+     "set": {
+      "mara": {
+       "pose": "wave",
+       "mood": "proud"
+      },
+      "jun": {
+       "pose": "think"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
