@@ -1,2 +1,47 @@
-# pinoy-story-animation
-Claude skill: type a topic, get a Tagalog 2D story cartoon
+# 🎬 Pinoy Story Animation: Claude Skill
+
+A Claude skill that turns a topic into a vertical 2D story cartoon with Tagalog captions, ready for TikTok, Reels or Shorts.
+
+Type a topic such as "unang sweldo ko". Claude writes the story, animates it, checks every scene and gives you an MP4.
+
+## Install
+
+**Claude app:** download `pinoy-story-animation.skill` from this page and add it under your skills in Claude's settings.
+
+**Claude Code:** copy the `pinoy-story-animation` folder into `~/.claude/skills/`.
+
+Then start a new chat and type a topic.
+
+## Voice
+
+The skill uses the first option available:
+
+1. **Your own recording.** Attach an MP3 of the story and the captions and mouths follow it.
+2. **ElevenLabs.** Connect it to Claude and the skill uses a Filipino voice. This spends your ElevenLabs credits.
+3. **Built-in voice.** Free, but with a foreign accent.
+
+## What's inside
+
+| File | What it does |
+|---|---|
+| `SKILL.md` | Instructions for Claude: story rules, characters, places, directing |
+| `scripts/engine.html` | Draws the characters, places and captions |
+| `scripts/make.py` | Checks the story, draws stills and films the MP4 |
+| `scripts/sync.py` | Matches a voice recording to the captions |
+| `scripts/voice.py` | The free built-in voice |
+| `example.json` | A short sample story |
+
+## Needs
+
+Python 3, Playwright with Chromium, and ffmpeg. The voice tools download their models from GitHub the first time (about 350 MB for the built-in voice, 600 MB for matching a recording).
+
+## Good to know
+
+- The videos have no music.
+- Free ElevenLabs audio needs credit and can't be monetized. Check their current terms.
+- Label the video as AI-generated when you post it.
+- Ask your friends before you make a story about them.
+
+## License
+
+MIT
